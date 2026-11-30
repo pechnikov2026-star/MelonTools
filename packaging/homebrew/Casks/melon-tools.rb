@@ -1,6 +1,6 @@
 cask "melon-tools" do
-  version "6.5.3"
-  sha256 "df688ec660b6e26263a5856561a4826ed1f97deac133f42814ee24205f1a13f2"
+  version "6.5.4"
+  sha256 "9090f3d4e4afeec479e43c5099c19e21825611400022c61ab622e91d8b18df4f"
 
   url "https://github.com/vanich-git/MelonTools/releases/download/v#{version}/MelonTools-#{version}.dmg"
   name "Melon Tools"

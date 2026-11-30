@@ -479,9 +479,12 @@ enum SchedulerGitContext {
         timeout: TimeInterval,
         cancellation: SchedulerGitCancellation?
     ) -> String {
+        // A scheduler task may point at any repository. `core.fsmonitor` in the
+        // user's config can start a daemon or hang on a network mount, so the
+        // context probe pins it off for this invocation only.
         capture(
             executable: "/usr/bin/git",
-            arguments: arguments,
+            arguments: ["-c", "core.fsmonitor=false"] + arguments,
             directory: directory,
             limit: limit,
             timeout: timeout,

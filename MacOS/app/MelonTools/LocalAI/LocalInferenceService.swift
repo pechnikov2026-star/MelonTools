@@ -743,10 +743,11 @@ final class LocalInferenceService: ObservableObject {
         SystemPromptProxy.shared.start()
 
         let presetURL = try writeModelsPreset()
+        let apiKeyURL = try writeApiKeyFile()
         var args = [
             "--host", "127.0.0.1",
             "--port", "\(port)",
-            "--api-key", internalToken,
+            "--api-key-file", apiKeyURL.path,
             "--models-preset", presetURL.path,
             "--models-max", "\(Self.modelsMaxConcurrent)",
             "--metrics",
@@ -1521,6 +1522,15 @@ final class LocalInferenceService: ObservableObject {
 
         let url = LocalPaths.enginePreset
         try lines.joined(separator: "\n").appending("\n").write(to: url, atomically: true, encoding: .utf8)
+        return url
+    }
+
+    /// The loopback token is passed as a 0600 file instead of `--api-key`:
+    /// command-line arguments are readable by every process of the user.
+    @discardableResult
+    private func writeApiKeyFile() throws -> URL {
+        let url = LocalPaths.engineApiKey
+        try SecureFile.write(internalToken, to: url)
         return url
     }
 

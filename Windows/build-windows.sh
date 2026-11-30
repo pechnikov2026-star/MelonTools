@@ -60,7 +60,7 @@ sign_windows_file() {
     -pass "$WINDOWS_CERT_PASSWORD" \
     -n "Melon Tools" \
     -i "https://github.com/vanich-git/MelonTools" \
-    -ts "http://timestamp.digicert.com" \
+    -ts "https://timestamp.digicert.com" \
     -h sha256 \
     -in "$file" \
     -out "$signed"

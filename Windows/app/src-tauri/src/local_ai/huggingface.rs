@@ -236,7 +236,10 @@ impl HuggingFaceService {
         let client = super::external_client()?;
         let url = Self::search_url(query, limit, sort, offset)?;
 
-        let mut req = client.get(url).header("Accept", "application/json");
+        let mut req = client
+            .get(url)
+            .header("Accept", "application/json")
+            .timeout(std::time::Duration::from_secs(15));
         if let Some(t) = token {
             if !t.trim().is_empty() {
                 req = req.header("Authorization", format!("Bearer {}", t.trim()));
@@ -401,7 +404,10 @@ impl HuggingFaceService {
         // metadata; without it every GGUF sibling reports no size at all.
         let url = format!("{}/models/{}?blobs=true", Self::BASE_URL, repo_id);
 
-        let mut req = client.get(url).header("Accept", "application/json");
+        let mut req = client
+            .get(url)
+            .header("Accept", "application/json")
+            .timeout(std::time::Duration::from_secs(15));
         if let Some(t) = token {
             if !t.trim().is_empty() {
                 req = req.header("Authorization", format!("Bearer {}", t.trim()));

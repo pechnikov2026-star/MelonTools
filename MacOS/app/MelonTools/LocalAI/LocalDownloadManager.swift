@@ -1122,13 +1122,17 @@ final class LocalDownloadManager: NSObject, ObservableObject {
         }
     }
 
-    /// TLS and a real host are the only transport this manager starts. The URL
-    /// can arrive from an edited journal, and `file:` would make URLSession
-    /// read a local file into the download folder.
+    /// TLS plus a Hugging Face host. The URL can arrive from an edited journal,
+    /// and an arbitrary HTTPS host would let that journal pull any file into the
+    /// models folder. CDN hosts are subdomains (`cdn-lfs.huggingface.co`,
+    /// `cdn-lfs-us-1.hf.co`), so suffix matching covers them.
     nonisolated static func isSecureDownloadURL(_ url: URL) -> Bool {
-        guard url.scheme?.lowercased() == "https" else { return false }
-        return !(url.host ?? "").isEmpty
+        guard url.scheme?.lowercased() == "https",
+              let host = url.host?.lowercased(), !host.isEmpty else { return false }
+        return allowedDownloadHosts.contains { host == $0 || host.hasSuffix("." + $0) }
     }
+
+    nonisolated static let allowedDownloadHosts = ["huggingface.co", "hf.co"]
 
     /// Tests inject an in-process `URLProtocol` transport that never leaves the
     /// machine, so their `http://stub…` URLs are the only non-TLS requests that

@@ -353,8 +353,11 @@ final class CodexGatewayService: ObservableObject {
         // elsewhere (the path simply will not exist).
         #if DEBUG
         candidates.append(NSString(string: "~/Projects/MelonTools/build/cliproxyapi").expandingTildeInPath)
-        #endif
+        // A PATH fallback is a convenience for local development only. Shipping
+        // it would let any writable directory earlier in PATH run as the engine,
+        // and the engine receives every provider key from the config.
         if let onPath = ShellService.which("cliproxyapi") { candidates.append(onPath) }
+        #endif
         return candidates.first { fm.isExecutableFile(atPath: $0) }
     }
 

@@ -520,6 +520,15 @@ final class UpdaterStore: ObservableObject {
           exit 1
         fi
         xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
+        # The published SHA-256 covers the DMG, not the unpacked bundle. A
+        # damaged or tampered copy must not replace a working app silently.
+        if ! /usr/bin/codesign --verify --deep --strict "$APP" >>"$LOG" 2>&1; then
+          rm -rf "$APP"
+          if mv "$APP.melon-old" "$APP"; then open "$APP"; fi
+          hdiutil detach "$MNT" >/dev/null 2>&1 || true
+          rm -rf "$MNT" "$DMG"
+          exit 1
+        fi
         hdiutil detach "$MNT" >/dev/null 2>&1 || true
         open "$APP"
         # A broken update must not leave the user without a working app. Keep

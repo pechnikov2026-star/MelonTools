@@ -132,7 +132,13 @@ enum AtomicFileOps {
             throw LocalStorageError.copyFailed(source.lastPathComponent)
         }
         defer { try? input.close() }
-        guard manager.createFile(atPath: destination.path, contents: nil),
+        // Copies include config.yaml with every provider key. Create the file
+        // owner-only instead of inheriting the process umask (0644).
+        guard manager.createFile(
+            atPath: destination.path,
+            contents: nil,
+            attributes: [.posixPermissions: 0o600]
+        ),
               let output = try? FileHandle(forWritingTo: destination) else {
             throw LocalStorageError.copyFailed(destination.lastPathComponent)
         }

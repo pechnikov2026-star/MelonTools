@@ -61,7 +61,15 @@ enum LocalAIMigration {
             .appendingPathComponent("6.0.0-\(stamp)", isDirectory: true)
 
         do {
-            try FileManager.default.createDirectory(at: backupRoot, withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(
+                at: backupRoot,
+                withIntermediateDirectories: true,
+                attributes: [.posixPermissions: 0o700]
+            )
+            try? FileManager.default.setAttributes(
+                [.posixPermissions: 0o700],
+                ofItemAtPath: backupRoot.path
+            )
         } catch {
             return Report(
                 performed: false, backupDirectory: nil, backedUp: [],

@@ -1,3 +1,30 @@
+# Melon Tools 6.5.4
+
+Security and reliability release for macOS and Windows. It closes the support
+bundle leak, fixes the release signing path, and removes blocking work from the
+main thread.
+
+## What changed in 6.5.4
+
+- **Support bundle.** Redaction now covers quoted YAML/JSON keys and provider key
+  prefixes (`nvapi-`, `gsk_`, `xai-`, `hf_`, `AIza`, `AKIA`).
+- **Release pipeline.** The signing step uses the path `build.sh` actually
+  creates, two actions are pinned by SHA, and `REQUIRE_SIGNING=1` fails a release
+  without Apple secrets.
+- **Engine lookup.** Release builds never fall back to `cliproxyapi` from `PATH`.
+- **Composer chips.** CDP is opt-in and off by default.
+- **Downloads.** Model downloads accept Hugging Face hosts only.
+- **Windows.** OAuth callback has a read timeout, the scheduler serializes store
+  updates, the UAC fallback really requests elevation, vault writes are fsynced,
+  folder buttons open the folder, and signing timestamps use HTTPS.
+- **Build metadata.** macOS build 78; both apps report version 6.5.4.
+
+## Builds
+
+- macOS universal DMG: `MelonTools-6.5.4.dmg` (arm64 + x86_64, build 78)
+- Windows portable: `MelonTools-6.5.4-win-x64-portable.exe`
+- Windows installer: `MelonTools-6.5.4-setup.exe`
+
 # Melon Tools 6.5.3
 
 Patch release for macOS and Windows. Routing groups now accept arbitrary models
@@ -45,7 +72,7 @@ three defects in the redesigned Windows screens.
 ## What changed in 6.5.2
 
 - **Plugin store.** Melon Picks ships curated native CLIProxyAPI plugins on both
-  platforms, backed by the project's own signed registry.
+  platforms, backed by the project's own registry (HTTPS only; the manifest is not signed yet).
 - **Search field frame.** The models filter now draws one crisp frame in both
   themes. A generic input rule outranked the field rule, so a second border, a
   shadow and a 30px min-height were painted inside the 28px pill. The native

@@ -119,9 +119,15 @@ enum SupportBundleService {
         var value = text
         let patterns = [
             (#"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]+"#, "$1[redacted]"),
-            (#"(?i)((?:api[_-]?key|token|secret|password|management-secret)\s*[:=]\s*)[^\s"']+"#, "$1[redacted]"),
+            (#"(?i)((?:api[_-]?key|apikey|access[_-]?key|management[_-]?secret|client[_-]?secret|refresh[_-]?token|access[_-]?token|auth[_-]?token|password|passwd|secret)\s*[:=]\s*)(\"[^\"\n]*\"|'[^'\n]*'|[^\s,}\"']+)"#, "$1[redacted]"),
             (#"sk-[A-Za-z0-9_-]{8,}"#, "[redacted]"),
             (#"melon-[A-Za-z0-9_-]{8,}"#, "[redacted]"),
+            (#"nvapi-[A-Za-z0-9_-]{8,}"#, "[redacted]"),
+            (#"gsk_[A-Za-z0-9]{8,}"#, "[redacted]"),
+            (#"xai-[A-Za-z0-9]{8,}"#, "[redacted]"),
+            (#"hf_[A-Za-z0-9]{8,}"#, "[redacted]"),
+            (#"AIza[0-9A-Za-z_-]{20,}"#, "[redacted]"),
+            (#"AKIA[0-9A-Z]{16}"#, "[redacted]"),
             (#"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"#, "[redacted]"),
         ]
         for (pattern, replacement) in patterns {

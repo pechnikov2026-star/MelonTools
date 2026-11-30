@@ -1407,11 +1407,17 @@ fn ps_quote(value: &str) -> String {
     format!("'{}'", value.replace('\'', "''"))
 }
 
-/// Runs a one-line PowerShell script with admin rights — this is what shows
-/// the UAC dialog when the script needs them. The host window is hidden on
-/// purpose; the UAC dialog itself must stay visible, that is the point.
+/// Runs a one-line PowerShell script with admin rights. The outer PowerShell
+/// only starts an elevated copy through `-Verb RunAs`, which is what shows the
+/// UAC dialog. Without that flag the script ran with the caller's token and
+/// silently failed on protected processes.
 #[cfg(windows)]
 fn run_elevated_powershell(script: &str) -> Result<(), String> {
+    let escaped = script.replace('\'', "''");
+    let launcher = format!(
+        "$ErrorActionPreference = 'Stop'; Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -ArgumentList @('-NoProfile','-NonInteractive','-Command','{}')",
+        escaped
+    );
     let mut command = std::process::Command::new("powershell.exe");
     command.args([
         "-NoProfile",
@@ -1419,7 +1425,7 @@ fn run_elevated_powershell(script: &str) -> Result<(), String> {
         "-WindowStyle",
         "Hidden",
         "-Command",
-        script,
+        launcher.as_str(),
     ]);
     use std::os::windows::process::CommandExt;
     command.creation_flags(0x0800_0000);

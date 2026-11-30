@@ -3032,13 +3032,25 @@ impl LocalRuntimeManager {
                     .flatten(),
             );
 
+            // The token goes through a file, not argv: command lines are
+            // readable by other processes of the same user.
+            let api_key_path = preset_path.with_file_name("engine-api-key");
+            if let Err(error) = fs::write(&api_key_path, &token) {
+                return Err(self
+                    .fail_launch_error(
+                        generation,
+                        &model.id,
+                        format!("Failed to write engine API key: {error}"),
+                    )
+                    .await);
+            }
             let mut args = vec![
                 "--host".to_string(),
                 "127.0.0.1".to_string(),
                 "--port".to_string(),
                 port.to_string(),
-                "--api-key".to_string(),
-                token.clone(),
+                "--api-key-file".to_string(),
+                api_key_path.to_string_lossy().to_string(),
                 "--models-preset".to_string(),
                 preset_path.to_string_lossy().to_string(),
                 "--models-max".to_string(),

@@ -7,8 +7,8 @@ use std::sync::Mutex;
 use tauri::State;
 
 use super::hardware::{
-    calculate_configured_memory_estimation, detect_hardware, HardwareInfo, InferenceBackend,
-    KvGeometry, MemoryEstimation,
+    calculate_configured_memory_estimation, detect_hardware, detect_hardware_async, HardwareInfo,
+    InferenceBackend, KvGeometry, MemoryEstimation,
 };
 use super::huggingface::{HFModelDetails, HFModelSearchResult, HuggingFaceService};
 use super::local_models::{LocalModel, LocalModelSettingsPatch, LocalModelStore, RegistryHealth};
@@ -24,7 +24,7 @@ use crate::AppState;
 #[tauri::command]
 pub async fn local_ai_hardware_info() -> Result<HardwareInfo, String> {
     let models_dir = LocalModelStore::models_dir();
-    Ok(detect_hardware(Some(&models_dir)))
+    Ok(detect_hardware_async(Some(models_dir)).await)
 }
 
 #[tauri::command]

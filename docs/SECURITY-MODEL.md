@@ -1,9 +1,8 @@
 # Security model
 
 This document describes what Melon Tools protects, what it does not protect,
-and where trust is anchored. It covers the published 5.5.8 macOS and Windows
-builds and the 6.5.1 development tree. No 6.5.1 artifact has been published;
-the 6.x bundle adds a nested llama.cpp runtime, which is covered by the same
+and where trust is anchored. It covers the 6.5.4 macOS and Windows builds.
+The 6.x bundle adds a nested llama.cpp runtime, which is covered by the same
 signing/notarization rules once Developer ID credentials exist.
 
 ## Design summary
@@ -18,7 +17,7 @@ signing/notarization rules once Developer ID credentials exist.
   Gateway) and to GitHub for updates.
 - **Verified updates.** The updater accepts HTTPS GitHub hosts only and checks
   the downloaded file's SHA-256 before installing it.
-- **Signing is not yet available.** The 5.5.8 builds are ad-hoc signed (macOS) and the Windows exe/installer are unsigned. This is a distribution-integrity gap, not a runtime
+- **Signing is not yet available.** The 6.5.4 builds are ad-hoc signed (macOS) and the Windows exe/installer are unsigned. This is a distribution-integrity gap, not a runtime
   vulnerability; see [Signing and notarization](#signing-and-notarization).
 
 ## Data at rest

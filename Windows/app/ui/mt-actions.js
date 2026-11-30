@@ -3721,7 +3721,7 @@ const A = {
     }
     if (dir) {
       try {
-        await inv("open_url", { url: dir });
+        await inv("reveal_path", { path: dir });
       } catch (e) {
         toast(dir);
       }
@@ -4321,7 +4321,7 @@ const A = {
       return;
     }
     try {
-      await inv("open_url", { url: dir });
+      await inv("reveal_path", { path: dir });
     } catch (e) {
       toast(dir);
     }

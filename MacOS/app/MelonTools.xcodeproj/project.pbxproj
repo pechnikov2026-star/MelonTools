@@ -159,6 +159,7 @@
 		C3A508C30CD44F470B9D0BE8 /* HFReadmeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C903CF8FE412C082C229069 /* HFReadmeView.swift */; };
 		C43A1D1887492F3593F40431 /* agent-openhands.png in Resources */ = {isa = PBXBuildFile; fileRef = 2877FD14F8FA88031599E9F8 /* agent-openhands.png */; };
 		C591BB126A726E9BA4E91D94 /* MTMenuButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2425025F15CC570DA7DA973 /* MTMenuButton.swift */; };
+		C9C7B7CB261A0C3B5D488A32 /* THIRD_PARTY_NOTICES.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7DC5ADE6299D21A08843C835 /* THIRD_PARTY_NOTICES.txt */; };
 		CA7C6A424391C959B2744B8B /* agent-cursor-cli.png in Resources */ = {isa = PBXBuildFile; fileRef = D437B8CA0DC6C52EF95AF0E6 /* agent-cursor-cli.png */; };
 		CE097608AC3926A8EDB0A484 /* LocalInferenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1018FEDB2271F094F305DB4C /* LocalInferenceService.swift */; };
 		CEFD08B35C956F4C010BFC30 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = E80C892F082A1D4524173B74 /* AppIcon.icns */; };
@@ -303,6 +304,7 @@
 		7B288A5B939ACE93D22A8E82 /* CodexPoolModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexPoolModelsTests.swift; sourceTree = "<group>"; };
 		7C702AC2DA16DE3D6A5D2471 /* QuotaHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuotaHistory.swift; sourceTree = "<group>"; };
 		7D18B696CD5A90F3F2DD5BD5 /* agent-cherry.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "agent-cherry.png"; sourceTree = "<group>"; };
+		7DC5ADE6299D21A08843C835 /* THIRD_PARTY_NOTICES.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = THIRD_PARTY_NOTICES.txt; sourceTree = "<group>"; };
 		7F5496A3CDD8B6F9315608F8 /* AgentDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentDetector.swift; sourceTree = "<group>"; };
 		80FED753AD222244FC954F65 /* MTRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MTRows.swift; sourceTree = "<group>"; };
 		821E33359D3196821975D502 /* agent-trae.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "agent-trae.png"; sourceTree = "<group>"; };
@@ -446,6 +448,7 @@
 				B5D5481EBF3A71A36794564E /* composer-chips.js */,
 				5D1DA1473EC63E66C91E6DDB /* Logo.png */,
 				661DCA9C36B81CC4E120AB2A /* runtime */,
+				7DC5ADE6299D21A08843C835 /* THIRD_PARTY_NOTICES.txt */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -888,6 +891,7 @@
 				CEFD08B35C956F4C010BFC30 /* AppIcon.icns in Resources */,
 				23EC11A934DD627D892AD22B /* BaseModelCatalog.json in Resources */,
 				AF09CDF0C7A282E60E5F98E7 /* Logo.png in Resources */,
+				C9C7B7CB261A0C3B5D488A32 /* THIRD_PARTY_NOTICES.txt in Resources */,
 				1B72FE91CD662419DCFE0E42 /* agent-aider.png in Resources */,
 				0207F1DF6FF668E0E26CDE52 /* agent-amp.png in Resources */,
 				2B0320CA28F0796EF7791072 /* agent-antigravity.png in Resources */,
@@ -1310,14 +1314,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = MelonTools/MelonTools.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 77;
+				CURRENT_PROJECT_VERSION = 78;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MelonTools/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 6.5.3;
+				MARKETING_VERSION = 6.5.4;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.melontools.app.debug;
 				SDKROOT = macosx;
 			};
@@ -1329,14 +1333,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = MelonTools/MelonTools.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 77;
+				CURRENT_PROJECT_VERSION = 78;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MelonTools/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 6.5.3;
+				MARKETING_VERSION = 6.5.4;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.melontools.app;
 				SDKROOT = macosx;
 			};

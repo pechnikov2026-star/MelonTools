@@ -34,6 +34,8 @@ enum LocalPaths {
     static var registry: URL { metadata.appendingPathComponent("models.json") }
     static var storageSettings: URL { metadata.appendingPathComponent("storage_settings.json") }
     static var enginePreset: URL { metadata.appendingPathComponent("models.ini") }
+    /// Loopback API key, read by the engine from disk so it never appears in `ps`.
+    static var engineApiKey: URL { metadata.appendingPathComponent("engine-api-key") }
     static var engineLog: URL { logs.appendingPathComponent("llama-server.log") }
     /// SHA-256 of the preset the currently running engine was started with.
     static var appliedPresetDigest: URL { metadata.appendingPathComponent("models.ini.applied") }

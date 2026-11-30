@@ -146,6 +146,9 @@ final class LoopbackServer: @unchecked Sendable {
     private func handleClient(_ client: Int32) {
         var timeout = timeval(tv_sec: 10, tv_usec: 0)
         setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
+        // A client that stops reading must not pin the accept loop: without a
+        // send timeout a full socket buffer blocks `write` forever.
+        setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
 
         var buffer = [UInt8](repeating: 0, count: 16384)
         var received = 0

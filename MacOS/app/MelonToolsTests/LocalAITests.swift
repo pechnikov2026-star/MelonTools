@@ -57,6 +57,27 @@ final class LocalAITests: XCTestCase {
         XCTAssertEqual(decoded.backend, .metal)
     }
 
+    func testDownloadURLRequiresHuggingFaceHost() {
+        XCTAssertTrue(LocalDownloadManager.isSecureDownloadURL(
+            URL(string: "https://huggingface.co/owner/repo/resolve/main/model.gguf")!
+        ))
+        XCTAssertTrue(LocalDownloadManager.isSecureDownloadURL(
+            URL(string: "https://cdn-lfs.huggingface.co/owner/repo/blob")!
+        ))
+        XCTAssertTrue(LocalDownloadManager.isSecureDownloadURL(
+            URL(string: "https://cdn-lfs-us-1.hf.co/owner/repo/blob")!
+        ))
+        XCTAssertFalse(LocalDownloadManager.isSecureDownloadURL(
+            URL(string: "https://evil.example/model.gguf")!
+        ))
+        XCTAssertFalse(LocalDownloadManager.isSecureDownloadURL(
+            URL(string: "https://huggingface.co.evil.example/model.gguf")!
+        ))
+        XCTAssertFalse(LocalDownloadManager.isSecureDownloadURL(
+            URL(string: "http://huggingface.co/model.gguf")!
+        ))
+    }
+
     func testHardwareInfoFormatting() {
         let formattedGB = LocalHardwareService.formatBytes(4 * 1024 * 1024 * 1024)
         XCTAssertTrue(formattedGB.contains("4"))

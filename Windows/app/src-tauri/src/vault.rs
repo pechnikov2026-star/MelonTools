@@ -346,7 +346,14 @@ pub fn save_raw_at(path: &Path, value: &Value) -> Result<(), String> {
     }
     let data = serde_json::to_string_pretty(&stored).map_err(|e| e.to_string())?;
     let tmp = paths::tmp_path(path);
-    std::fs::write(&tmp, data).map_err(|e| e.to_string())?;
+    {
+        use std::io::Write;
+        let mut file = std::fs::File::create(&tmp).map_err(|e| e.to_string())?;
+        file.write_all(data.as_bytes()).map_err(|e| e.to_string())?;
+        // Without the flush a power loss can leave a renamed but empty vault:
+        // accounts and their tokens disappear together.
+        file.sync_all().map_err(|e| e.to_string())?;
+    }
     std::fs::rename(&tmp, path).map_err(|e| e.to_string())?;
     invalidate_accounts_cache();
     Ok(())

@@ -1409,6 +1409,7 @@ fn apply_input(task: &mut Task, input: &Validated, now: i64) {
 pub fn upsert(input: TaskInput) -> Result<Value, String> {
     let valid = validate(&input)?;
     let now = now_secs();
+    let _guard = STORE_LOCK.lock().unwrap_or_else(|error| error.into_inner());
     let mut store = load();
     let mut task = match valid.id.as_deref() {
         Some(id) => store
@@ -1434,6 +1435,7 @@ pub fn upsert(input: TaskInput) -> Result<Value, String> {
 
 /// Remove the task and its history.
 pub fn delete(id: &str) -> Result<Value, String> {
+    let _guard = STORE_LOCK.lock().unwrap_or_else(|error| error.into_inner());
     let mut store = load();
     let before = store.tasks.len();
     store.tasks.retain(|task| task.id != id);
@@ -1457,6 +1459,10 @@ static QUEUE: Mutex<Vec<String>> = Mutex::new(Vec::new());
 static CURRENT: Mutex<Option<String>> = Mutex::new(None);
 /// Set by `cancel`, polled by `execute`, reset at the start of every run.
 static CANCEL: AtomicBool = AtomicBool::new(false);
+/// Serializes every read-modify-write of the task store. The tick, "Run now"
+/// and the settings UI previously loaded the same file independently and the
+/// last writer silently dropped the other change.
+static STORE_LOCK: Mutex<()> = Mutex::new(());
 /// Set while a backup restore rewrites the store and the usage ledger.
 static PAUSED: AtomicBool = AtomicBool::new(false);
 
@@ -1742,6 +1748,7 @@ async fn run_and_record(settings: &settings::Settings, task: &Task) -> Outcome {
     }
     // Re-read after the request: a concurrent edit must not be overwritten by
     // the store snapshot taken before the (up to 300 s) run.
+    let _guard = STORE_LOCK.lock().unwrap_or_else(|error| error.into_inner());
     let mut store = load();
     if apply_outcome(&mut store, &task.id, at, &outcome).is_ok() {
         if let Err(error) = save(&store) {
@@ -1805,6 +1812,7 @@ pub fn notification_prefix(text: &str, cap: usize) -> String {
 }
 
 fn mark_running(id: &str) {
+    let _guard = STORE_LOCK.lock().unwrap_or_else(|error| error.into_inner());
     let mut store = load();
     let mut found = false;
     if let Some(task) = store.tasks.iter_mut().find(|task| task.id == id) {

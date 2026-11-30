@@ -243,6 +243,10 @@ async fn run_login(
                 Ok(pair) => pair,
                 Err(error) => return Err(error.to_string()),
             };
+            // A client that connects and sends nothing would otherwise hold
+            // this thread past the session deadline, because `read` has no
+            // timeout of its own.
+            let _ = stream.set_read_timeout(Some(std::time::Duration::from_secs(5)));
             let mut head = [0u8; 4096];
             let read = std::io::Read::read(&mut stream, &mut head).unwrap_or(0);
             let request = String::from_utf8_lossy(&head[..read]).to_string();

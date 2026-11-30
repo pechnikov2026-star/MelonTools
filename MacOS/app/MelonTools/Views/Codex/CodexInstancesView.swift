@@ -112,7 +112,7 @@ struct InstancesCard: View {
             }
             Spacer()
             MTGlassButton(title: L("Launch"), systemImage: "play.fill", tint: MTTheme.emerald) {
-                instances.launch(instance, accounts: store.accounts)
+                Task { await instances.launch(instance, accounts: store.accounts) }
             }
             MTGlassButton(title: L("Reveal"), systemImage: "folder", tint: MTTheme.cyan) {
                 NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: instance.homePath)
@@ -444,13 +444,13 @@ final class CodexInstanceStore: ObservableObject {
     }
 
     /// Launch `codex` in Terminal with CODEX_HOME pointed at the instance dir.
-    func launch(_ instance: CodexInstance, accounts: [CodexAccount]) {
+    func launch(_ instance: CodexInstance, accounts: [CodexAccount]) async {
         do {
             try writeAuth(for: instance, accounts: accounts)
         } catch {
             lastMessage = L("auth sync failed") + ": \(error.localizedDescription)"
         }
-        let codexBin = ShellService.which("codex") ?? "codex"
+        let codexBin = await ShellService.whichAsync("codex") ?? "codex"
         let script = "export CODEX_HOME=\(TerminalLauncher.shellQuote(instance.homePath))\ncd ~\n\(TerminalLauncher.shellQuote(codexBin))"
         if let error = TerminalLauncher.run(script) {
             lastMessage = L("Launch failed") + ": \(error)"

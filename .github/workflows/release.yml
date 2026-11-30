@@ -74,6 +74,7 @@ jobs:
       - name: Check macOS signing secrets
         id: signing
         env:
+          REQUIRE_SIGNING: ${{ vars.REQUIRE_SIGNING }}
           APPLE_CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
           APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
@@ -84,6 +85,9 @@ jobs:
           if [ -n "$APPLE_CERT_P12" ] && [ -n "$APPLE_CERT_PASSWORD" ] \
              && [ -n "$APPLE_ID" ] && [ -n "$APPLE_TEAM_ID" ] && [ -n "$APPLE_APP_PASSWORD" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
+          elif [ "${REQUIRE_SIGNING:-0}" = "1" ]; then
+            echo "error: REQUIRE_SIGNING=1 but the Apple signing secrets are missing." >&2
+            exit 1
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "::warning::macOS signing secrets are missing; the DMG will be ad-hoc signed."
@@ -175,13 +179,14 @@ jobs:
         id: sign
         if: steps.signing.outputs.enabled == 'true'
         env:
+          REQUIRE_SIGNING: ${{ vars.REQUIRE_SIGNING }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
           APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
         run: |
           set -euo pipefail
-          APP="$HOME/Library/Developer/MelonTools/Build/Products/Release/MelonTools.app"
+          APP="/tmp/MelonToolsDerivedData/Build/Products/Release/MelonTools.app"
           DMG="MacOS/build/MelonTools-${{ steps.version.outputs.version }}.dmg"
           ./packaging/sign-macos.sh "$APP" "$DMG"
           echo "signed=true" >> "$GITHUB_OUTPUT"
@@ -260,6 +265,13 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Verify the tag came from main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
       - name: Install the Rust toolchain
         uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:
@@ -277,6 +289,10 @@ jobs:
         working-directory: Windows/app/src-tauri
         shell: bash
         run: cargo test --locked
+
+      - name: Verify the embedded engine
+        shell: bash
+        run: python Windows/scripts/verify-engine.py
 
       - name: Build the executable
         working-directory: Windows/app/src-tauri
@@ -440,7 +456,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Generate the SBOM
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
         with:
           path: .
           format: cyclonedx-json
@@ -659,7 +675,7 @@ jobs:
           cat release-notes.md
 
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-path: release-assets/*
 

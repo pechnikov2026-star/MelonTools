@@ -82,7 +82,7 @@ $secure = ConvertTo-SecureString -String $env:WINDOWS_CERT_PASSWORD -AsPlainText
 $imported = @(Import-PfxCertificate -FilePath $env:WINDOWS_CERT_PFX `
   -CertStoreLocation Cert:\CurrentUser\My -Password $secure)[0]
 try {
-  & $signtoolPath sign /fd SHA256 /td SHA256 /tr http://timestamp.digicert.com `
+  & $signtoolPath sign /fd SHA256 /td SHA256 /tr https://timestamp.digicert.com `
     /sha1 $imported.Thumbprint $File
   if ($LASTEXITCODE -ne 0) {
     throw "signtool sign failed with exit code $LASTEXITCODE."

@@ -94,7 +94,10 @@ final class ComposerBridge: ObservableObject {
 
     private init() {
         autoRetryEnabled = UserDefaults.standard.object(forKey: Self.autoRetryKey) as? Bool ?? true
-        enabled = UserDefaults.standard.object(forKey: Self.enabledKey) as? Bool ?? true
+        // CDP has no authentication: any local process that connects to the
+        // debug port controls the Codex renderer and can read its session.
+        // Keep it off until the user explicitly turns composer chips on.
+        enabled = UserDefaults.standard.object(forKey: Self.enabledKey) as? Bool ?? false
         refreshPickerModels()
         // Provider attribution must follow model-source edits, account filter
         // edits and a pool reload (“Load models”). `receive(on:)` defers the

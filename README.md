@@ -78,19 +78,19 @@ shasum -a 256 -c MelonTools.dmg.sha256          # macOS
 certutil -hashfile MelonTools-setup.exe SHA256  # Windows
 ```
 
-## What's new in 6.5.3 (latest published)
+## What's new in 6.5.4 (latest build)
 
 > **macOS is ad-hoc signed and Windows is unsigned.** Gatekeeper and SmartScreen
 > block the first launch, so check the SHA-256 before opening the file. The full
 > notes are in [MacOS/RELEASE_NOTES.md](MacOS/RELEASE_NOTES.md).
 
-- **Groups accept any model.** A group alias can combine providers, families and protocols; one source can contribute several models, and one model can belong to several groups.
-- **Pool failover.** A group alias backed by one API key rotates across its models, each model cools down on its own, and the group stays available while at least one member is healthy.
-- **Stream watchdog.** Empty heartbeats no longer count as a successful stream, and watchdog races are removed.
-- **Settings safety.** macOS fails closed on unreadable routing settings and keeps the previous state after a failed save; Windows serializes group writes and never reports a partial save as success.
-- **Compatibility.** Both apps read the other platform's routing-group JSON and preserve notes and timestamps they do not own.
-- **Agents.** Removing a managed agent entry no longer swallows the YAML that follows it.
-- **Build metadata.** macOS build 77 and Windows 6.5.3.
+- **Support bundle.** Redaction covers quoted YAML/JSON keys and provider key prefixes, so a diagnostics archive no longer carries provider keys.
+- **Release pipeline.** The macOS signing step uses the path the build actually creates; two actions are pinned by SHA; `REQUIRE_SIGNING=1` fails a release without Apple secrets.
+- **Engine lookup.** Release builds never run `cliproxyapi` from `PATH`.
+- **Composer chips.** CDP is opt-in and off by default.
+- **Downloads.** Model downloads accept Hugging Face hosts only.
+- **Windows.** OAuth callback has a read timeout, scheduler writes are serialized, UAC fallback really elevates, vault writes are fsynced, folder buttons work, and signing timestamps use HTTPS.
+- **Build metadata.** macOS build 78 and Windows 6.5.4.
 
 ## Earlier: 6.5.2
 
@@ -98,7 +98,7 @@ certutil -hashfile MelonTools-setup.exe SHA256  # Windows
 > block the first launch, so check the SHA-256 before opening the file. The full
 > notes are in [MacOS/RELEASE_NOTES.md](MacOS/RELEASE_NOTES.md).
 
-- **Plugin store.** Melon Picks ships curated native CLIProxyAPI plugins on both platforms, backed by the project's own signed registry.
+- **Plugin store.** Melon Picks ships curated native CLIProxyAPI plugins on both platforms, backed by the project's own registry (the manifest is fetched over HTTPS; it is not signed yet).
 - **Search field frame.** The models filter now draws one crisp frame in both themes; the native WebKit search glyph no longer stacks on top of the app's own.
 - **Model pool dialog.** The Models button on the provider screen opens the pool again; the dialog was only mounted on the accounts screen.
 - **Build metadata.** macOS build 76 and Windows 6.5.2.

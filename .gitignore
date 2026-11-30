@@ -21,8 +21,6 @@ _sources/
 # time (universal binary, ~140 MB). Never commit platform binaries.
 MacOS/app/Resources/runtime/
 
-# Local agent notes may contain machine-specific paths
-MacOS/AGENTS.md
 MacOS/specs/
 
 # Signing material and local secrets must never enter git
@@ -43,9 +41,9 @@ Melon_Amber_macOS*.icns
 
 # Locally built release artifacts (uploaded to GitHub Releases, never committed)
 /delivery/
+/release-assets/
 
 # Local scratch state from development runs (never committed)
-/AGENTS.md
 /.cargo-home-windows/
 /.cargo-target-windows/
 /.openrouter-xcode/

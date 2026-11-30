@@ -559,6 +559,11 @@ async fn agent_revert(id: String) -> Result<Value, String> {
 /// missing path is an error instead of opening the default folder.
 #[tauri::command]
 async fn reveal_path(path: String) -> Result<(), String> {
+    // A UNC target would make Explorer reach a network share chosen by the
+    // renderer. Everything revealed here is local app data.
+    if path.starts_with(r"\\") || path.starts_with("//") {
+        return Err("pathNotFound".to_string());
+    }
     let target = std::path::PathBuf::from(&path);
     if !target.exists() {
         return Err("pathNotFound".to_string());
