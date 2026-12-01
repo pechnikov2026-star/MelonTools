@@ -146,7 +146,7 @@ Section "Melon Tools" SEC_APP
   SectionIn RO
   SetOutPath "$INSTDIR"
   File "/oname=MelonTools.exe" "${SOURCE_EXE_FULL}"
-  File "/oname=THIRD_PARTY_NOTICES.txt" "../app/resources/THIRD_PARTY_NOTICES.txt"
+  File "/oname=THIRD_PARTY_NOTICES.txt" "app/resources/THIRD_PARTY_NOTICES.txt"
 
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
