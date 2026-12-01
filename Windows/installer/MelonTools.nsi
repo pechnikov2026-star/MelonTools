@@ -142,11 +142,15 @@ Function CreateDesktopShortcut
   CreateShortcut "$DESKTOP\Melon Tools.lnk" "$INSTDIR\MelonTools.exe" "" "$INSTDIR\MelonTools.exe" 0
 FunctionEnd
 
+!ifndef NOTICES_FILE
+  !define NOTICES_FILE "${__FILEDIR__}\..\app\resources\THIRD_PARTY_NOTICES.txt"
+!endif
+
 Section "Melon Tools" SEC_APP
   SectionIn RO
   SetOutPath "$INSTDIR"
   File "/oname=MelonTools.exe" "${SOURCE_EXE_FULL}"
-  File "/oname=THIRD_PARTY_NOTICES.txt" "app/resources/THIRD_PARTY_NOTICES.txt"
+  File "/oname=THIRD_PARTY_NOTICES.txt" "${NOTICES_FILE}"
 
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
