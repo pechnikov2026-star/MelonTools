@@ -82,6 +82,8 @@ import pathlib
 import sys
 
 root, checkout, provenance_path, write_flag = sys.argv[1:5]
+root = pathlib.Path(root)
+checkout = pathlib.Path(checkout)
 write = write_flag == "1"
 provenance = json.loads(pathlib.Path(provenance_path).read_text(encoding="utf-8"))
 errors = []
