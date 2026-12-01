@@ -33,7 +33,9 @@ GO_TOOLCHAIN="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[
 TEMP_ROOT="$ROOT/Windows/.build-engine"
 mkdir -p "$TEMP_ROOT"
 TMP="$(mktemp -d "$TEMP_ROOT/work.XXXXXX")"
-trap 'rm -rf "$TMP"' EXIT
+# Go writes read-only files into the module cache, and a plain rm fails on
+# them; make the tree writable before removing it.
+trap 'chmod -R u+w "$TMP" 2>/dev/null; rm -rf "$TMP"' EXIT
 CHECKOUT="$TMP/source"
 BUILD_DIR="$TMP/build"
 mkdir -p "$BUILD_DIR"

@@ -219,7 +219,8 @@ jobs:
           }
           if (-not (Test-Path $makensis)) { throw "makensis not found" }
           $source = (Resolve-Path "dist/MelonTools-$version-win-x64-portable.exe").Path
-          & $makensis /V2 "/DVERSION=$version" "/DSOURCE_EXE=$source" "installer/MelonTools.nsi"
+          $notices = (Resolve-Path "app/resources/THIRD_PARTY_NOTICES.txt").Path
+          & $makensis /V2 "/DVERSION=$version" "/DSOURCE_EXE=$source" "/DNOTICES_FILE=$notices" "installer/MelonTools.nsi"
           if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
           if (-not (Test-Path "dist/MelonTools-$version-setup.exe")) { throw "installer missing" }
 
