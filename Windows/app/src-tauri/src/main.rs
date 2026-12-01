@@ -39,6 +39,7 @@ mod scheduler;
 mod schema;
 mod settings;
 mod taskbar_widget;
+mod trash;
 mod updater;
 mod usage;
 mod vault;
@@ -723,8 +724,7 @@ async fn quota_refresh(
     } else {
         0
     };
-    check_low_quota(&app, &state, &previous);
-    check_quota_reset(&app, &state, &previous);
+    notify_after_refresh(&app, &state, &previous);
     Ok(json!({
         "accounts": vault::list_views(),
         "errors": errors,
@@ -799,6 +799,95 @@ async fn reset_activate(state: State<'_, AppState>, id: String) -> Result<Value,
         "errors": errors,
         "syncedAccounts": synced,
     }))
+}
+
+/// One place that runs every toast that depends on a fresh quota pass.
+fn notify_after_refresh(app: &tauri::AppHandle, state: &AppState, previous: &PreviousQuota) {
+    check_low_quota(app, state, previous);
+    check_quota_reset(app, state, previous);
+    check_pool_switch(app, state);
+}
+
+/// Toast when the routing leader changes because the previous leader got
+/// blocked. A manual reorder, a strategy switch or a removal stays silent: the
+/// notice explains a forced handover, not every order change.
+fn check_pool_switch(app: &tauri::AppHandle, state: &AppState) {
+    let settings = state.settings();
+    if !settings.notifications || !settings.notify_pool_switch {
+        return;
+    }
+    let accounts = vault::accounts();
+    let (order, _blocked) = routing::resolve(&accounts, &settings.routing_strategy, &settings.priority_order);
+    let Some(leader_id) = order.first().cloned() else {
+        return;
+    };
+    let now = chrono::Utc::now().timestamp();
+    let Ok(mut guard) = state.settings.lock() else {
+        return;
+    };
+    let previous_leader = guard.pool_leader_id.replace(leader_id.clone());
+    let Some(previous_id) = previous_leader else {
+        // First pass after the update: seed the baseline without a toast.
+        let _ = settings::save(&guard);
+        return;
+    };
+    if previous_id == leader_id {
+        return;
+    }
+    let Some(from) = accounts.iter().find(|account| account.id == previous_id) else {
+        guard.pool_leader_id = Some(leader_id);
+        let _ = settings::save(&guard);
+        return;
+    };
+    if !from.is_blocked() {
+        let _ = settings::save(&guard);
+        return;
+    }
+    let Some(to) = accounts.iter().find(|account| account.id == leader_id) else {
+        guard.pool_leader_id = Some(leader_id.clone());
+        let _ = settings::save(&guard);
+        return;
+    };
+    let pair = format!("{previous_id}|{leader_id}");
+    let last_at = guard.pool_switch_notified_at.unwrap_or(0);
+    if guard.pool_switch_notified.as_deref() == Some(pair.as_str()) && now - last_at < 600 {
+        guard.pool_leader_id = Some(leader_id);
+        let _ = settings::save(&guard);
+        return;
+    }
+    let english = guard.lang == "en";
+    let body = if english {
+        format!(
+            "{} → {} · {}% 5 h · {}% weekly",
+            from.display_name(),
+            to.display_name(),
+            to.quota.as_ref().and_then(|q| q.hourly_remaining_percent).map(|v| v.round() as i64).unwrap_or(0),
+            to.quota.as_ref().and_then(|q| q.weekly_remaining_percent).map(|v| v.round() as i64).unwrap_or(0),
+        )
+    } else {
+        format!(
+            "{} → {} · {}% 5 ч · {}% неделя",
+            from.display_name(),
+            to.display_name(),
+            to.quota.as_ref().and_then(|q| q.hourly_remaining_percent).map(|v| v.round() as i64).unwrap_or(0),
+            to.quota.as_ref().and_then(|q| q.weekly_remaining_percent).map(|v| v.round() as i64).unwrap_or(0),
+        )
+    };
+    guard.pool_leader_id = Some(leader_id);
+    guard.pool_switch_notified = Some(pair);
+    guard.pool_switch_notified_at = Some(now);
+    let _ = settings::save(&guard);
+    drop(guard);
+    let _ = app
+        .notification()
+        .builder()
+        .title(if english {
+            "Melon Tools · pool switched"
+        } else {
+            "Melon Tools · пул переключился"
+        })
+        .body(body)
+        .show();
 }
 
 /// Toast when a refreshed window crosses below its account reserve (10 % when
@@ -1058,8 +1147,7 @@ async fn account_wake(
     } else {
         0
     };
-    check_low_quota(&app, &state, &previous);
-    check_quota_reset(&app, &state, &previous);
+    notify_after_refresh(&app, &state, &previous);
     Ok(json!({
         "accounts": vault::list_views(),
         "errors": errors,
@@ -1084,8 +1172,7 @@ async fn accounts_wake_selected(
     } else {
         0
     };
-    check_low_quota(&app, &state, &previous);
-    check_quota_reset(&app, &state, &previous);
+    notify_after_refresh(&app, &state, &previous);
     Ok(json!({
         "accounts": vault::list_views(),
         "errors": errors,
@@ -1109,8 +1196,7 @@ async fn accounts_wake_sleeping(
     } else {
         0
     };
-    check_low_quota(&app, &state, &previous);
-    check_quota_reset(&app, &state, &previous);
+    notify_after_refresh(&app, &state, &previous);
     Ok(json!({
         "accounts": vault::list_views(),
         "errors": errors,
@@ -1151,6 +1237,20 @@ async fn save_reserves(
 
 #[tauri::command]
 async fn delete_account(state: State<'_, AppState>, id: String) -> Result<Vec<Value>, String> {
+    // Keep the removed account recoverable before its token is dropped. A
+    // failure here must not block the delete: the user asked for it.
+    if let Some(raw) = vault::load_raw()
+        .get("accounts")
+        .and_then(|value| value.as_array())
+        .and_then(|accounts| {
+            accounts
+                .iter()
+                .find(|item| item.get("id").and_then(|value| value.as_str()) == Some(id.as_str()))
+                .cloned()
+        })
+    {
+        let _ = trash::add_codex(&raw);
+    }
     vault::delete_account(&id)?;
     let settings = state.settings();
     if gateway::health(settings.port, &settings.api_key).await {
@@ -1159,6 +1259,45 @@ async fn delete_account(state: State<'_, AppState>, id: String) -> Result<Vec<Va
         gateway::sync_accounts(&settings)?;
     }
     Ok(vault::list_views())
+}
+
+// MARK: - Account trash
+
+#[tauri::command]
+fn trash_list() -> Value {
+    trash::list()
+}
+
+#[tauri::command]
+async fn trash_restore(state: State<'_, AppState>, id: String) -> Result<Value, String> {
+    let platform = trash::restore(&id)?;
+    let settings = state.settings();
+    if platform == "codex" && gateway::health(settings.port, &settings.api_key).await {
+        gateway::sync_accounts(&settings)?;
+    }
+    Ok(json!({
+        "platform": platform,
+        "accounts": vault::list_views(),
+        "trash": trash::list(),
+    }))
+}
+
+#[tauri::command]
+fn trash_delete(id: String) -> Result<Value, String> {
+    trash::delete(&id)?;
+    Ok(trash::list())
+}
+
+#[tauri::command]
+fn trash_empty() -> Result<Value, String> {
+    trash::empty()?;
+    Ok(trash::list())
+}
+
+#[tauri::command]
+fn trash_export(id: String) -> Result<Value, String> {
+    let path = trash::export_to_file(&id)?;
+    Ok(json!({ "path": path.to_string_lossy() }))
 }
 
 // MARK: - Device login (add an account)
@@ -2128,7 +2267,24 @@ async fn antigravity_account_action(
     proxy: Option<String>,
 ) -> Result<Value, String> {
     match action.as_str() {
-        "remove" => Ok(json!({ "ok": antigravity::remove_auth_file(&name) })),
+        "remove" => {
+            // Copy the engine file into the bin before it disappears: the bin
+            // is the only place the account can come back from.
+            if let Some(file) = antigravity::auth_files()
+                .into_iter()
+                .find(|file| file.name == name)
+            {
+                if let Ok(contents) = std::fs::read_to_string(&file.path) {
+                    let _ = trash::add_antigravity(
+                        &file.name,
+                        &contents,
+                        file.email.as_deref(),
+                        file.project_id.as_deref(),
+                    );
+                }
+            }
+            Ok(json!({ "ok": antigravity::remove_auth_file(&name) }))
+        }
         "pause" | "resume" => {
             let manager = antigravity_management(&state)?;
             let disabled = action == "pause";
@@ -3147,8 +3303,7 @@ fn main() {
                     if let Err(error) = gateway::sync_accounts(&settings) {
                         eprintln!("[gateway] auth sync failed: {error}");
                     }
-                    check_low_quota(&quota_handle, &state, &previous);
-                    check_quota_reset(&quota_handle, &state, &previous);
+                    notify_after_refresh(&quota_handle, &state, &previous);
                 }
             });
 
@@ -3244,6 +3399,11 @@ fn main() {
             accounts_wake_sleeping,
             save_reserves,
             delete_account,
+            trash_list,
+            trash_restore,
+            trash_delete,
+            trash_empty,
+            trash_export,
             browser_login_start,
             browser_login_status,
             browser_login_cancel,

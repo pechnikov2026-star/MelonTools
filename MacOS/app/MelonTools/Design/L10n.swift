@@ -2004,6 +2004,42 @@ final class L10n: ObservableObject {
         "Update available": "Доступно обновление",
         "Updates": "Обновления",
         "Value": "Значение",
+        "Restore": "Восстановить",
+        "Export": "Экспорт",
+        "Delete forever": "Удалить навсегда",
+        "Trash": "Корзина",
+        "Trash (%d)": "Корзина (%d)",
+        "Empty trash": "Очистить корзину",
+        "Empty the trash?": "Очистить корзину?",
+        "The trash is empty": "Корзина пуста",
+        "Removed accounts stay here for %d days, then their credentials are deleted.":
+            "Удалённые аккаунты хранятся здесь %d дней, затем их учётные данные удаляются.",
+        "Accounts you remove from a pool appear here and can be restored.":
+            "Аккаунты, удалённые из пула, попадают сюда и могут быть восстановлены.",
+        "Every account in the trash is deleted for good, including its credentials.":
+            "Все аккаунты в корзине будут удалены безвозвратно вместе с учётными данными.",
+        "Export account credentials?": "Экспортировать учётные данные?",
+        "Choose file": "Выбрать файл",
+        "The exported file contains login credentials. Anyone who opens it can sign in as this account.":
+            "Экспортированный файл содержит данные входа. Любой, кто его откроет, сможет войти под этим аккаунтом.",
+        "Deleted %@ · gone in %d days": "Удалён %@, исчезнет через %d дн.",
+        "Could not prepare the export file.": "Не удалось подготовить файл экспорта.",
+        "Could not write the export file.": "Не удалось записать файл экспорта.",
+        "This account is already in the pool.": "Этот аккаунт уже есть в пуле.",
+        "This account is already in the Antigravity pool.": "Этот аккаунт уже есть в пуле Antigravity.",
+        "Could not restore the Antigravity account file.": "Не удалось восстановить файл аккаунта Antigravity.",
+        "The trash file was written by a newer Melon Tools. Update the app before changing it.":
+            "Файл корзины записан более новой версией Melon Tools. Обновите приложение, прежде чем его менять.",
+        "The trash file could not be read. It was left on disk unchanged.":
+            "Не удалось прочитать файл корзины. Он оставлен на диске без изменений.",
+        "Could not save the trash file.": "Не удалось сохранить файл корзины.",
+        "The trash file is read-only, so the account was not kept for restore.":
+            "Файл корзины доступен только для чтения, поэтому аккаунт не сохранён для восстановления.",
+        "The account file is not valid UTF-8, so it was not kept for restore.":
+            "Файл аккаунта не является корректным UTF-8, поэтому он не сохранён для восстановления.",
+        "Codex pool switched": "Пул Codex переключился",
+        "Notify when the pool switches accounts": "Уведомлять о переключении пула",
+
 
 
     ]

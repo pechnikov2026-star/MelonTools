@@ -1,3 +1,40 @@
+# Melon Tools 6.5.5
+
+Account recovery and pool transparency release for macOS and Windows, plus a
+store-safety fix on both platforms.
+
+## What changed in 6.5.5
+
+- **Account trash.** Deleting a Codex account used to drop its refresh token at
+  once. Both pools now move the removed account into a shared trash
+  (`trash.json`, next to the vault) and keep it for 30 days. Restore re-adds
+  the account to its pool and refuses a duplicate id or email; for Antigravity
+  the engine auth file is written back before the pool refreshes. Export writes
+  one entry to a file after an explicit warning that the file is a working
+  credential. Delete forever and empty trash remove the bytes immediately. The
+  bin keeps at most 50 entries, and a corrupt or newer-schema file turns the
+  bin read-only instead of being overwritten. macOS writes the file with mode
+  0600 and follows the same 30-day rule; Windows seals the stored tokens with
+  DPAPI and offers the same sheet from the accounts page.
+- **Pool switch notice.** After a quota pass, both apps compare the routing
+  leader with the previous one. When the old leader became blocked and another
+  usable account took over, an opt-in notification names both accounts and the
+  new leader's remaining 5-hour and weekly quota. A manual reorder, a strategy
+  change or a disabled account stays silent, and the same pair is announced at
+  most once per 10 minutes. The switch is `poolSwitchNotifications` on macOS and
+  `notifyPoolSwitch` in the Windows settings.
+- **Quarantine.** An unreadable vault or store is copied aside once instead of
+  on every launch: identical bytes are deduplicated, five copies are kept, and
+  anything older than 30 days is dropped. The same rule now runs on Windows in
+  `paths::quarantine`, so repeated launches no longer stack credential copies.
+- **Build metadata.** macOS build 79; both apps report version 6.5.5.
+
+## Builds
+
+- macOS universal DMG: `MelonTools-6.5.5.dmg` (arm64 + x86_64, build 79)
+- Windows portable: `MelonTools-6.5.5-win-x64-portable.exe`
+- Windows installer: `MelonTools-6.5.5-setup.exe`
+
 # Melon Tools 6.5.4
 
 Security and reliability release for macOS and Windows. It closes the support

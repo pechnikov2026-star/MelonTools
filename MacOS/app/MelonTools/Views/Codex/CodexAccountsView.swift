@@ -19,6 +19,9 @@ struct CodexAccountsView: View {
     @State private var confirmDelete = false
     @State private var resetTarget: CodexAccount?
     @State private var confirmReset = false
+    @State private var showTrash = false
+
+    @ObservedObject private var trash = AccountTrashStore.shared
 
     var body: some View {
         ScrollView {
@@ -77,12 +80,16 @@ struct CodexAccountsView: View {
         .mtScrollMemory("scroll.accounts")
         }
         .background(MTTheme.background)
-        .onAppear { store.load() }
+        .onAppear {
+            store.load()
+            trash.load()
+        }
         .onChange(of: store.accounts) {
             selectedAccounts = selectedAccounts.intersection(Set(store.accounts.map(\.id)))
         }
         .sheet(isPresented: $showImportSheet) { importSheet }
         .sheet(isPresented: $showLoginSheet) { loginSheet }
+        .sheet(isPresented: $showTrash) { AccountTrashSheet() }
         .sheet(item: $routingAccount) { account in
             AccountRoutingSheet(account: account)
         }
@@ -234,6 +241,13 @@ struct CodexAccountsView: View {
             }
             MTGlassButton(title: L("Refresh quotas"), systemImage: "arrow.clockwise", tint: MTTheme.amber) {
                 Task { await store.refreshAllQuotas() }
+            }
+            MTGlassButton(
+                title: String(format: L("Trash (%d)"), trash.count),
+                systemImage: "trash",
+                tint: trash.count > 0 ? MTTheme.gold : MTTheme.textSecondary
+            ) {
+                showTrash = true
             }
         }
     }

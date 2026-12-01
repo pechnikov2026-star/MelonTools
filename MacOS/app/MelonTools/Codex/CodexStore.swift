@@ -514,6 +514,12 @@ final class CodexStore: ObservableObject {
         // still-fresh reading so a stale gauge cannot lift an existing block.
         if reconcileQuotaBlocks() { save(immediately: true) }
         routingNote = routingNoteText()
+        // Seed the leader baseline on first launch: without it the first quota
+        // pass would look like a hand-over and post a false notice.
+        if UserDefaults.standard.string(forKey: Self.poolLeaderKey) == nil,
+           let leader = routingResolution().orderedIds.first {
+            UserDefaults.standard.set(leader, forKey: Self.poolLeaderKey)
+        }
     }
 
     /// Preserve a durable failure marker across launches. Moving the original
@@ -521,30 +527,42 @@ final class CodexStore: ObservableObject {
     /// re-enable destructive gateway pruning (CORE-05).
     @discardableResult
     static func preserveUnreadableVault(at url: URL) -> URL {
-        pruneCorruptBackups(in: url.deletingLastPathComponent())
-        let backup = url.deletingLastPathComponent()
+        let dir = url.deletingLastPathComponent()
+        pruneCorruptBackups(in: dir)
+        // The same broken bytes are quarantined once: every launch of an app
+        // that cannot read its vault must not stack identical token copies.
+        if let data = try? Data(contentsOf: url),
+           let existing = corruptBackups(in: dir).first(where: { (try? Data(contentsOf: $0)) == data }) {
+            return existing
+        }
+        let backup = dir
             .appendingPathComponent("accounts.corrupt.\(Int(Date().timeIntervalSince1970)).json")
         try? FileManager.default.copyItem(at: url, to: backup)
         return backup
     }
 
-    /// Keep at most three quarantined vaults and drop files older than 30
+    /// Keep at most five quarantined vaults and drop files older than 30
     /// days. Quarantines hold every account token, so unbounded growth is a
     /// data-retention problem, not just disk usage.
     private static func pruneCorruptBackups(in dir: URL) {
         let fm = FileManager.default
-        guard let names = try? fm.contentsOfDirectory(atPath: dir.path) else { return }
         var files: [(url: URL, modified: Date)] = []
-        for name in names where name.hasPrefix("accounts.corrupt.") && name.hasSuffix(".json") {
-            let url = dir.appendingPathComponent(name)
+        for url in corruptBackups(in: dir) {
             let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
             files.append((url, modified))
         }
         files.sort { $0.modified > $1.modified }
         let cutoff = Date().addingTimeInterval(-30 * 24 * 3600)
-        for (index, file) in files.enumerated() where index >= 3 || file.modified < cutoff {
+        for (index, file) in files.enumerated() where index >= 5 || file.modified < cutoff {
             try? fm.removeItem(at: file.url)
         }
+    }
+
+    private static func corruptBackups(in dir: URL) -> [URL] {
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return [] }
+        return names
+            .filter { $0.hasPrefix("accounts.corrupt.") && $0.hasSuffix(".json") }
+            .map { dir.appendingPathComponent($0) }
     }
 
     // MARK: - Account priorities (routing order)
@@ -1793,6 +1811,7 @@ final class CodexStore: ObservableObject {
         quotaRefreshTask = task
         await task.value
         quotaRefreshTask = nil
+        notePoolLeaderChange()
     }
 
     private static let notificationRecordsKey = "quotaNotificationRecords"
@@ -1936,6 +1955,91 @@ final class CodexStore: ObservableObject {
         )
     }
 
+    // MARK: - Pool leader change
+
+    /// Persisted id of the account that was first in the routing order.
+    private static let poolLeaderKey = "codexPoolLeaderId"
+    /// Last switching pair, used to keep one notice per burst.
+    private static let poolLeaderNoticeKey = "codexPoolLeaderNotice"
+    /// Same pair inside this window is one event, not two.
+    static let poolLeaderNoticeDebounce: TimeInterval = 10 * 60
+
+    struct PoolLeaderNotice: Codable, Equatable {
+        var pair: String
+        var notifiedAt: Date
+    }
+
+    /// Decides whether the pool leader change deserves a notice.
+    ///
+    /// Only a forced hand-over counts: the previous leader became blocked and
+    /// another usable account took its place. A manual reorder, a strategy
+    /// change or the user disabling an account stays silent, because the user
+    /// made that happen a moment ago.
+    nonisolated static func leaderChangeNotice(
+        previousLeader: String?,
+        resolution: CodexRoutingPlanner.Resolution,
+        accounts: [CodexAccount]
+    ) -> (from: CodexAccount, to: CodexAccount)? {
+        guard let previousLeader,
+              resolution.blocked.contains(previousLeader),
+              let from = accounts.first(where: { $0.id == previousLeader && $0.poolEnabled != false }),
+              let nextId = resolution.orderedIds.first(where: { !resolution.blocked.contains($0) }),
+              nextId != previousLeader,
+              let to = accounts.first(where: { $0.id == nextId })
+        else { return nil }
+        return (from, to)
+    }
+
+    /// Body for the notice: who took over and what is left on the new leader.
+    nonisolated static func leaderChangeBody(from: CodexAccount, to: CodexAccount) -> String {
+        var parts = ["\(from.displayName) → \(to.displayName)"]
+        if let quota = to.quota {
+            if let hourly = quota.hourlyRemainingPercent {
+                parts.append("\(Int(hourly.rounded()))% \(L("5 h"))")
+            }
+            if let weekly = quota.weeklyRemainingPercent {
+                parts.append("\(Int(weekly.rounded()))% \(L("weekly"))")
+            }
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    /// Called after a quota pass. Remembers the new leader even when no notice
+    /// is posted, so the next comparison starts from the current order.
+    private func notePoolLeaderChange(now: Date = Date()) {
+        let resolution = routingResolution()
+        let previous = UserDefaults.standard.string(forKey: Self.poolLeaderKey)
+        defer {
+            if let leader = resolution.orderedIds.first {
+                UserDefaults.standard.set(leader, forKey: Self.poolLeaderKey)
+            }
+        }
+        guard UserDefaults.standard.bool(forKey: "poolSwitchNotifications"),
+              let change = Self.leaderChangeNotice(
+                  previousLeader: previous,
+                  resolution: resolution,
+                  accounts: accounts
+              )
+        else { return }
+
+        let pair = change.from.id + "|" + change.to.id
+        if let data = UserDefaults.standard.data(forKey: Self.poolLeaderNoticeKey),
+           let last = try? JSONDecoder().decode(PoolLeaderNotice.self, from: data),
+           last.pair == pair,
+           now.timeIntervalSince(last.notifiedAt) < Self.poolLeaderNoticeDebounce {
+            return
+        }
+        UserDefaults.standard.set(
+            try? JSONEncoder().encode(PoolLeaderNotice(pair: pair, notifiedAt: now)),
+            forKey: Self.poolLeaderNoticeKey
+        )
+        MTNotificationCenter.post(
+            title: L("Codex pool switched"),
+            body: Self.leaderChangeBody(from: change.from, to: change.to),
+            identifier: "pool-switch-\(pair)-\(Int(now.timeIntervalSince1970))"
+        )
+    }
+
     // MARK: - Launch in Codex
 
     /// Launch the Codex app on the gateway — the account pool routes every
@@ -1950,6 +2054,8 @@ final class CodexStore: ObservableObject {
     // MARK: - Mutations
 
     func remove(_ account: CodexAccount) {
+        // Keep the removed account recoverable before its login is dropped.
+        AccountTrashStore.shared.add(codex: account)
         let wasCurrent = currentAccountId == account.id
         accounts.removeAll { $0.id == account.id }
         if wasCurrent {
@@ -1966,6 +2072,22 @@ final class CodexStore: ObservableObject {
         notificationRecords = records
         save()
         applyModelSelection()
+    }
+
+    /// Puts a removed account back into the vault. Refuses a duplicate id or
+    /// email so a restored copy never shadows a live login.
+    @discardableResult
+    func restore(_ account: CodexAccount) -> Bool {
+        guard !accounts.contains(where: { $0.id == account.id }) else { return false }
+        if let email = account.email, !email.isEmpty,
+           accounts.contains(where: { $0.email == email }) {
+            return false
+        }
+        accounts.append(account)
+        syncPriorityOrder()
+        save()
+        applyModelSelection()
+        return true
     }
 
     func setNote(_ account: CodexAccount, note: String) {

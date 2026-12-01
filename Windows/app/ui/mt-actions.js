@@ -3213,7 +3213,7 @@ const A = {
   },
 
   notifyDetailToggle(key, enabled) {
-    if (["notifyLowQuota", "notifyScheduler", "notifyQuotaReset"].indexOf(key) < 0) return;
+    if (["notifyLowQuota", "notifyScheduler", "notifyQuotaReset", "notifyPoolSwitch"].indexOf(key) < 0) return;
     run("notify-detail", async () => {
       S.settings = await inv("settings_set", {
         settings: { ...S.settings, [key]: enabled },

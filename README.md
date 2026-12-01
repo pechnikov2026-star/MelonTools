@@ -92,6 +92,17 @@ certutil -hashfile MelonTools-setup.exe SHA256  # Windows
 - **Windows.** OAuth callback has a read timeout, scheduler writes are serialized, UAC fallback really elevates, vault writes are fsynced, folder buttons work, and signing timestamps use HTTPS.
 - **Build metadata.** macOS build 78 and Windows 6.5.4.
 
+## Next: 6.5.5
+
+> **macOS is ad-hoc signed and Windows is unsigned.** Gatekeeper and SmartScreen
+> block the first launch, so check the SHA-256 before opening the file. The full
+> notes are in [MacOS/RELEASE_NOTES.md](MacOS/RELEASE_NOTES.md).
+
+- **Account trash.** Removing a Codex or Antigravity account no longer erases its credentials on the spot: it moves to a shared trash for 30 days, where it can be restored into the pool, exported on purpose, or deleted for good. Both platforms keep at most 50 entries and refuse to overwrite a file they cannot read; tokens stay DPAPI-protected on Windows and file-protected on macOS.
+- **Pool switch notice.** An opt-in notification says when the pool leader was blocked and another account took over, with the new leader's remaining 5-hour and weekly quota. A manual reorder stays silent, and the same pair is announced once per 10 minutes. macOS and Windows.
+- **Safer config quarantine.** A store that cannot be read is copied aside once instead of on every launch: identical copies are deduplicated, five are kept, and anything older than 30 days is dropped. macOS and Windows now share the rule.
+- **Build metadata.** macOS build 79 and Windows 6.5.5.
+
 ## Earlier: 6.5.2
 
 > **macOS is ad-hoc signed and Windows is unsigned.** Gatekeeper and SmartScreen

@@ -18,6 +18,7 @@ struct SettingsView: View {
     @AppStorage("streamBootstrapTimeoutSeconds") private var streamBootstrapTimeoutSeconds = CodexGatewayService.defaultStreamBootstrapTimeoutSeconds
     @AppStorage("quotaRefreshInterval") private var quotaRefreshInterval = 300
     @AppStorage("quotaNotifications") private var quotaNotifications = false
+    @AppStorage("poolSwitchNotifications") private var poolSwitchNotifications = false
     @AppStorage(NotchHUDController.enabledDefaultsKey) private var notchHUDEnabled = true
     @AppStorage(NotchHUDController.styleDefaultsKey) private var notchHUDCompactStyle = NotchHUDCompactStyle.inside.rawValue
     @AppStorage("taskNotifications") private var taskNotifications = true
@@ -319,6 +320,10 @@ struct SettingsView: View {
                             }
                         }
                         Toggle(L("Notifications when quota is low"), isOn: $quotaNotifications)
+                            .toggleStyle(.switch)
+                            .tint(MTTheme.emerald)
+                            .font(MTTheme.body(12))
+                        Toggle(L("Notify when the pool switches accounts"), isOn: $poolSwitchNotifications)
                             .toggleStyle(.switch)
                             .tint(MTTheme.emerald)
                             .font(MTTheme.body(12))

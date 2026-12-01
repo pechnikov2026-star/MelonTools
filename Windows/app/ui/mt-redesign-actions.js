@@ -423,6 +423,69 @@ Object.assign(A, {
     });
   },
 
+  trashOpen() {
+    S.trashOpen = true;
+    render();
+    return run("trash", async () => {
+      S.trash = await inv("trash_list");
+      render();
+    });
+  },
+
+  trashClose() {
+    S.trashOpen = false;
+    render();
+  },
+
+  trashRestore(id) {
+    if (!id) return;
+    return run("trash", async () => {
+      const result = await inv("trash_restore", { id });
+      if (result.accounts) S.accounts = result.accounts;
+      S.trash = result.trash || S.trash;
+      if (result.platform === "antigravity") {
+        try {
+          S.antigravity = await inv("antigravity_credentials");
+        } catch (error) {
+          // The restore itself succeeded; a stale Antigravity snapshot only
+          // means the next visit refetches it.
+        }
+      } else {
+        S.routing = await inv("routing_state");
+        if (S.routing && S.routing.accounts) S.accounts = S.routing.accounts;
+      }
+      toast(t("trashRestored"));
+      render();
+    });
+  },
+
+  trashExport(id) {
+    if (!id) return;
+    return run("trash", async () => {
+      const result = await inv("trash_export", { id });
+      toast(fmt(t("trashExported"), { path: result.path }));
+      if (result.path) await inv("reveal_path", { path: result.path });
+    });
+  },
+
+  trashDelete(id) {
+    if (!id || !window.confirm(t("deleteForever") + "?")) return;
+    return run("trash", async () => {
+      S.trash = await inv("trash_delete", { id });
+      toast(t("trashDeleted"));
+      render();
+    });
+  },
+
+  trashEmpty() {
+    if (!window.confirm(t("emptyTrash") + "?")) return;
+    return run("trash", async () => {
+      S.trash = await inv("trash_empty");
+      toast(t("trashEmptied"));
+      render();
+    });
+  },
+
   accountSettingsOpen(id) {
     S.accountSettingsDraft = null;
     S.accountSettings = id;

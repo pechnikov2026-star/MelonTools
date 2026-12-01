@@ -195,6 +195,19 @@ pub struct Settings {
     pub notify_scheduler: bool,
     /// Toast when a blocked account becomes usable after a refresh.
     pub notify_quota_reset: bool,
+    /// Toast when the routing leader changes because the old leader got
+    /// blocked. Opt-in: it narrates a handover the user did not ask for.
+    #[serde(default)]
+    pub notify_pool_switch: bool,
+    /// Account id that led the routing order after the last quota pass.
+    #[serde(default)]
+    pub pool_leader_id: Option<String>,
+    /// `<from>|<to>` of the last pool switch notice, to debounce one burst.
+    #[serde(default)]
+    pub pool_switch_notified: Option<String>,
+    /// Unix seconds of the last pool switch notice.
+    #[serde(default)]
+    pub pool_switch_notified_at: Option<i64>,
     /// Start the local API service together with the app. macOS exposes the
     /// same switch as `gatewayAutoStart`. A user who stops the service keeps
     /// that decision for the session; this only decides the next launch.
@@ -312,6 +325,10 @@ impl Default for Settings {
             notify_low_quota: true,
             notify_scheduler: true,
             notify_quota_reset: true,
+            notify_pool_switch: false,
+            pool_leader_id: None,
+            pool_switch_notified: None,
+            pool_switch_notified_at: None,
             island_visible: true,
             island_auto_collapse_seconds: default_island_auto_collapse_seconds(),
             taskbar_widget_visible: false,
@@ -396,6 +413,11 @@ pub fn merge_user_payload(payload: Settings, before: &Settings, current: &Settin
     if merged.quota_reset_notified.is_empty() {
         merged.quota_reset_notified = current.quota_reset_notified.clone();
     }
+    // The pool leader baseline and its debounce marker are written by the
+    // quota pass, never by the UI: a stale payload must not reset them.
+    merged.pool_leader_id = current.pool_leader_id.clone();
+    merged.pool_switch_notified = current.pool_switch_notified.clone();
+    merged.pool_switch_notified_at = current.pool_switch_notified_at;
     // The on-disk schema version is written by `save`; an old UI payload must
     // not lower the in-memory value either.
     merged.schema_version = current.schema_version;

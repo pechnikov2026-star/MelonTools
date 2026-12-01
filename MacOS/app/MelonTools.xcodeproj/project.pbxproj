@@ -98,11 +98,13 @@
 		64A428955B1399E841B9A3DD /* RoutingGroupModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82D1F305D0986DE70115D16E /* RoutingGroupModelTests.swift */; };
 		663C804838DC9251C6E5A184 /* agent-vscode.png in Resources */ = {isa = PBXBuildFile; fileRef = 0BBF02C69D7DA4F67EBE7D04 /* agent-vscode.png */; };
 		67FCC88A8AE0E1767FBF9B1B /* MelonToolsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5F2432BAABE944A58797826 /* MelonToolsApp.swift */; };
+		68F8B68D724CEAB62C6ECFA7 /* AccountTrash.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76CA19BC287732E0C072C64C /* AccountTrash.swift */; };
 		69FB7F14DBAD5E91067BEADA /* agent-zed.png in Resources */ = {isa = PBXBuildFile; fileRef = 3166662DF6D487EBD8240DED /* agent-zed.png */; };
 		6B4D1C41EB09C3A285A8ED8A /* BackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB1BB95213E754D8D3EF63DA /* BackupTests.swift */; };
 		6B7058E75BB0FAFC29A135F4 /* CustomAgentSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7909DE4AAA322C8D4E1B58A0 /* CustomAgentSheet.swift */; };
 		6D0D6F32C375BDA877E61CE8 /* MTComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = FACD01EC0F82F6F7D0B4D401 /* MTComponents.swift */; };
 		6F145677AC67A3D76BB0E2E9 /* MTSearchableSelect.swift in Sources */ = {isa = PBXBuildFile; fileRef = E67E72D3EB1F7EBBCFA767E2 /* MTSearchableSelect.swift */; };
+		6F7399D4F020C32DD1963417 /* AccountTrashSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BBD3F551A35BD578C9A9F1 /* AccountTrashSheet.swift */; };
 		70092A4A70BBD78D1B57CAED /* TerminalLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8FB7C6A30E71A442B95A2E9 /* TerminalLauncher.swift */; };
 		728CF3AF0D46E5C0C62FF91F /* NotchHUDController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B38480D14B0A138C679F579 /* NotchHUDController.swift */; };
 		72E37A697CA4AFCC3F44C502 /* RuntimeCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3A388EC39E6E2EECFAF2448 /* RuntimeCatalog.swift */; };
@@ -148,6 +150,7 @@
 		AF09CDF0C7A282E60E5F98E7 /* Logo.png in Resources */ = {isa = PBXBuildFile; fileRef = 5D1DA1473EC63E66C91E6DDB /* Logo.png */; };
 		B0359B9919D4B0F7A1A199E5 /* runtime in Resources */ = {isa = PBXBuildFile; fileRef = 661DCA9C36B81CC4E120AB2A /* runtime */; };
 		B0D57DA7FF6FF07329D0A1C6 /* agent-kiro.png in Resources */ = {isa = PBXBuildFile; fileRef = 41F0454CBB17B037D935FD7C /* agent-kiro.png */; };
+		B211F83B0FE2F75C061D71FB /* AccountTrashTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42B92745C8287E097E70A280 /* AccountTrashTests.swift */; };
 		B2632B7FCE17E0B97358CE52 /* LocalModelSettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16878060541085959F576856 /* LocalModelSettingsSheet.swift */; };
 		B2FB786CFC1FFB46F4EBB75D /* CodexAPIView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9B21B78AE9C1FC5B2A3DFD0 /* CodexAPIView.swift */; };
 		B5E0D233CE0CA955700576FE /* LocalAIUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 775F617D1FA391AD6509E734 /* LocalAIUITests.swift */; };
@@ -260,6 +263,7 @@
 		3FC6252B7013A232B1CC88BA /* RoutingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutingView.swift; sourceTree = "<group>"; };
 		41AEB9B856D53D98189061B6 /* AtomicFileOps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtomicFileOps.swift; sourceTree = "<group>"; };
 		41F0454CBB17B037D935FD7C /* agent-kiro.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "agent-kiro.png"; sourceTree = "<group>"; };
+		42B92745C8287E097E70A280 /* AccountTrashTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountTrashTests.swift; sourceTree = "<group>"; };
 		42E5F922E1CBE668022BFBDE /* CodexConfigRouteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexConfigRouteTests.swift; sourceTree = "<group>"; };
 		435CFA0A3296E05BD2674174 /* agent-chatbox.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "agent-chatbox.png"; sourceTree = "<group>"; };
 		43DF36EBCAF7BAC399EA4644 /* ProviderBulkImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderBulkImportTests.swift; sourceTree = "<group>"; };
@@ -283,6 +287,7 @@
 		5D1DA1473EC63E66C91E6DDB /* Logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Logo.png; sourceTree = "<group>"; };
 		5D20AF75CEEC7F81DE08949D /* agent-codex.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "agent-codex.png"; sourceTree = "<group>"; };
 		5F323E972256A591CB96A98D /* LocalAIMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalAIMigration.swift; sourceTree = "<group>"; };
+		60BBD3F551A35BD578C9A9F1 /* AccountTrashSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountTrashSheet.swift; sourceTree = "<group>"; };
 		6122C219EB9D610DECD893A7 /* ShellService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellService.swift; sourceTree = "<group>"; };
 		651DED2BFF8134A5713FB28A /* UpdaterStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdaterStore.swift; sourceTree = "<group>"; };
 		65CC3D84764010FEBA404100 /* CDPSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CDPSession.swift; sourceTree = "<group>"; };
@@ -298,6 +303,7 @@
 		747248C3C8AE60381B934643 /* CodexModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexModels.swift; sourceTree = "<group>"; };
 		7679A6BF0F07ABC9E5ADEB8D /* CommandCodeProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandCodeProviderTests.swift; sourceTree = "<group>"; };
 		768560461E883B63C28E2ACB /* MTTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MTTheme.swift; sourceTree = "<group>"; };
+		76CA19BC287732E0C072C64C /* AccountTrash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountTrash.swift; sourceTree = "<group>"; };
 		775F617D1FA391AD6509E734 /* LocalAIUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalAIUITests.swift; sourceTree = "<group>"; };
 		78254DD46D1BE92B2CD100D3 /* ProviderDiagnosticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderDiagnosticsTests.swift; sourceTree = "<group>"; };
 		7909DE4AAA322C8D4E1B58A0 /* CustomAgentSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomAgentSheet.swift; sourceTree = "<group>"; };
@@ -508,6 +514,7 @@
 		41D4C8A6D10B2C8A78104230 /* Codex */ = {
 			isa = PBXGroup;
 			children = (
+				76CA19BC287732E0C072C64C /* AccountTrash.swift */,
 				126A58DE87AE4967867A4491 /* AntigravityAuthService.swift */,
 				FC120B6C9F0A5B1A05A9A8F6 /* AntigravityPool.swift */,
 				65CC3D84764010FEBA404100 /* CDPSession.swift */,
@@ -640,6 +647,7 @@
 		ADA7656AB4CF5727C3F8AA9D /* Codex */ = {
 			isa = PBXGroup;
 			children = (
+				60BBD3F551A35BD578C9A9F1 /* AccountTrashSheet.swift */,
 				AAAD0F5803A4F71DEA4B885E /* CodexAccountsView.swift */,
 				F9B21B78AE9C1FC5B2A3DFD0 /* CodexAPIView.swift */,
 				C1EE785A557ED470937D1D38 /* CodexComposerView.swift */,
@@ -654,6 +662,7 @@
 		AE3B397D629299245A5F8C28 /* MelonToolsTests */ = {
 			isa = PBXGroup;
 			children = (
+				42B92745C8287E097E70A280 /* AccountTrashTests.swift */,
 				2CFD7E1DCE4F23D800DCF9C0 /* AgentAndUsageTests.swift */,
 				94A12DE6C0489C0163639BCE /* AntigravityAuthTests.swift */,
 				0E921EE6FB97C9F09DC1BF2B /* AntigravityPoolTests.swift */,
@@ -968,6 +977,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B211F83B0FE2F75C061D71FB /* AccountTrashTests.swift in Sources */,
 				858C6BCD8A72E03229F01577 /* AgentAndUsageTests.swift in Sources */,
 				3EC5FC54DCC7A79071678844 /* AntigravityAuthTests.swift in Sources */,
 				56E0370CB09D52B752BE3873 /* AntigravityPoolTests.swift in Sources */,
@@ -1015,6 +1025,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				68F8B68D724CEAB62C6ECFA7 /* AccountTrash.swift in Sources */,
+				6F7399D4F020C32DD1963417 /* AccountTrashSheet.swift in Sources */,
 				ECC65D0519332E4BC7F4EDE0 /* AgentAdapters.swift in Sources */,
 				C0FE1F7A0BAC963A60EB7425 /* AgentCatalog.swift in Sources */,
 				4CA22AE45A2DB600151141FA /* AgentDetector.swift in Sources */,
@@ -1314,14 +1326,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = MelonTools/MelonTools.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 78;
+				CURRENT_PROJECT_VERSION = 79;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MelonTools/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 6.5.4;
+				MARKETING_VERSION = 6.5.5;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.melontools.app.debug;
 				SDKROOT = macosx;
 			};
@@ -1333,14 +1345,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = MelonTools/MelonTools.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 78;
+				CURRENT_PROJECT_VERSION = 79;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MelonTools/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 6.5.4;
+				MARKETING_VERSION = 6.5.5;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.melontools.app;
 				SDKROOT = macosx;
 			};

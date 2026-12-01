@@ -29,6 +29,17 @@ Built with SwiftUI, macOS 14+, universal (Apple Silicon + Intel).
 - **Downloads.** Model downloads accept Hugging Face hosts only.
 - **Build metadata.** macOS build 78; version metadata is aligned at 6.5.4.
 
+## Next: 6.5.5
+
+> **Ad-hoc signed, not notarized.** Gatekeeper blocks the first launch until it
+> is allowed in System Settings, so verify the SHA-256 first. The full notes are
+> in [`RELEASE_NOTES.md`](RELEASE_NOTES.md).
+
+- **Account trash.** Removed Codex and Antigravity accounts move to a shared trash for 30 days. Restore returns the account to its pool, export writes a JSON file after an explicit credential warning, and delete forever or empty trash removes it immediately. The trash keeps 50 entries and never overwrites a file it cannot read.
+- **Pool switch notice.** An opt-in notification reports a forced hand-over to another pool account and shows the new leader's remaining 5-hour and weekly quota. Manual reorders stay silent, and one pair is announced at most once per 10 minutes.
+- **Quarantine.** An unreadable vault is copied aside once: identical copies are deduplicated, five are kept, and anything older than 30 days is dropped.
+- **Build metadata.** macOS build 79; version metadata is aligned at 6.5.5.
+
 ## Earlier: 6.5.2
 
 > **Ad-hoc signed, not notarized.** Gatekeeper blocks the first launch until it

@@ -180,6 +180,11 @@ function mock(cmd, args) {
       return demoAccounts;
     },
     delete_account: demoAccounts,
+    trash_list: { entries: [], error: null },
+    trash_restore: { platform: "codex", accounts: demoAccounts, trash: { entries: [], error: null } },
+    trash_delete: { entries: [], error: null },
+    trash_empty: { entries: [], error: null },
+    trash_export: { path: "" },
     openrouter_refresh: { totalCredits: 30, totalUsage: 29.87, remaining: 0.13, label: "melon", usage: 0.09, limit: 1000, limitRemaining: 999.9, isFreeTier: false, status: "ok" },
     vercel_refresh: { balance: 42.5, totalUsed: 118.2, status: "ok", updatedAt: new Date().toISOString() },
     provider_models_load: (a) => a.provider === "deepinfra"

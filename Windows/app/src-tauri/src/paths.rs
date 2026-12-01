@@ -153,9 +153,62 @@ pub fn quarantine(path: &std::path::Path) -> Option<PathBuf> {
         .file_name()
         .map(|f| f.to_string_lossy().to_string())
         .unwrap_or_else(|| "store".to_string());
+    let dir = path.parent().map(|parent| parent.to_path_buf()).unwrap_or_default();
+    prune_quarantine(&dir, &name);
+    // The same broken bytes are quarantined once: an app that cannot read its
+    // store must not stack identical credential copies on every launch.
+    if let Ok(data) = std::fs::read(path) {
+        if let Some(existing) = quarantine_siblings(&dir, &name)
+            .into_iter()
+            .find(|candidate| std::fs::read(candidate).map(|other| other == data).unwrap_or(false))
+        {
+            // A locked file must not hide the copy that already exists.
+            let _ = std::fs::remove_file(path);
+            return Some(existing);
+        }
+    }
     let target = path.with_file_name(format!("{name}.corrupt-{stamp}"));
     std::fs::rename(path, &target).ok()?;
     Some(target)
+}
+
+/// Quarantined copies of one store, newest first.
+fn quarantine_siblings(dir: &std::path::Path, name: &str) -> Vec<PathBuf> {
+    let prefix = format!("{name}.corrupt-");
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut found: Vec<(PathBuf, std::time::SystemTime)> = entries
+        .filter_map(|entry| entry.ok())
+        .filter_map(|entry| {
+            let file_name = entry.file_name().to_string_lossy().to_string();
+            if !file_name.starts_with(&prefix) {
+                return None;
+            }
+            let modified = entry.metadata().ok()?.modified().ok()?;
+            Some((entry.path(), modified))
+        })
+        .collect();
+    found.sort_by_key(|entry| std::cmp::Reverse(entry.1));
+    found.into_iter().map(|(path, _)| path).collect()
+}
+
+/// Quarantines hold every account token, so unbounded growth is a
+/// data-retention problem, not just disk usage: keep five copies and drop
+/// anything older than 30 days.
+fn prune_quarantine(dir: &std::path::Path, name: &str) {
+    let cutoff = std::time::SystemTime::now()
+        .checked_sub(std::time::Duration::from_secs(30 * 24 * 3600))
+        .unwrap_or(std::time::UNIX_EPOCH);
+    for (index, path) in quarantine_siblings(dir, name).into_iter().enumerate() {
+        let stale = std::fs::metadata(&path)
+            .and_then(|meta| meta.modified())
+            .map(|modified| modified < cutoff)
+            .unwrap_or(false);
+        if index >= 5 || stale {
+            std::fs::remove_file(path).ok();
+        }
+    }
 }
 
 pub fn tmp_path(path: &std::path::Path) -> PathBuf {
@@ -167,4 +220,104 @@ pub fn tmp_path(path: &std::path::Path) -> PathBuf {
         .map(|f| f.to_string_lossy().to_string())
         .unwrap_or_else(|| "tmp".to_string());
     path.with_file_name(format!(".{}.{}.{}.tmp", name, std::process::id(), tick))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp_dir() -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "melon-paths-{}-{}",
+            std::process::id(),
+            uuid::Uuid::new_v4()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn touch(path: &std::path::Path, contents: &str, modified: std::time::SystemTime) {
+        std::fs::write(path, contents).unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(path)
+            .unwrap()
+            .set_modified(modified)
+            .unwrap();
+    }
+
+    #[test]
+    fn quarantine_keeps_one_copy_of_identical_bytes() {
+        let dir = temp_dir();
+        let store = dir.join("accounts.json");
+        touch(&store, "{\"broken\":true}", std::time::SystemTime::now());
+        let first = quarantine(&store).unwrap();
+
+        touch(&store, "{\"broken\":true}", std::time::SystemTime::now());
+        let second = quarantine(&store).unwrap();
+
+        assert_eq!(first, second);
+        assert!(first.exists());
+        assert!(!store.exists());
+        let copies = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).count();
+        assert_eq!(copies, 1);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn quarantine_keeps_five_newest_copies() {
+        let dir = temp_dir();
+        let now = std::time::SystemTime::now();
+        for index in 0..7u64 {
+            let path = dir.join(format!("accounts.json.corrupt-{index}"));
+            touch(
+                &path,
+                &format!("{{\"copy\":{index}}}"),
+                now - std::time::Duration::from_secs((7 - index) * 60),
+            );
+        }
+
+        prune_quarantine(&dir, "accounts.json");
+
+        let mut left: Vec<String> = std::fs::read_dir(&dir)
+            .unwrap()
+            .filter_map(|entry| entry.ok())
+            .map(|entry| entry.file_name().to_string_lossy().to_string())
+            .collect();
+        left.sort();
+        assert_eq!(
+            left,
+            vec![
+                "accounts.json.corrupt-2",
+                "accounts.json.corrupt-3",
+                "accounts.json.corrupt-4",
+                "accounts.json.corrupt-5",
+                "accounts.json.corrupt-6",
+            ]
+        );
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn quarantine_drops_copies_older_than_thirty_days() {
+        let dir = temp_dir();
+        let old = dir.join("accounts.json.corrupt-1");
+        let fresh = dir.join("accounts.json.corrupt-2");
+        let now = std::time::SystemTime::now();
+        touch(&old, "{}", now - std::time::Duration::from_secs(31 * 24 * 3600));
+        touch(&fresh, "{}", now);
+
+        prune_quarantine(&dir, "accounts.json");
+
+        assert!(!old.exists());
+        assert!(fresh.exists());
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn quarantine_of_a_missing_file_is_a_noop() {
+        let dir = temp_dir();
+        assert!(quarantine(&dir.join("accounts.json")).is_none());
+        std::fs::remove_dir_all(&dir).ok();
+    }
 }

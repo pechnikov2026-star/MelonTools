@@ -2203,6 +2203,41 @@ function providersPage() {
   return providersBoard();
 }
 
+/// Account recycle bin, the Windows twin of the macOS trash sheet. Removal
+/// only marks an account; this list is where it comes back from.
+function trashModal() {
+  if (!S.trashOpen) return "";
+  const trash = S.trash || { entries: [], error: null };
+  const entries = trash.entries || [];
+  const nowSeconds = Date.now() / 1000;
+  const rows = entries.map((entry) => {
+    const days = Math.max(0, Math.ceil((Number(entry.expiresAt) - nowSeconds) / 86400));
+    return `<div class="row trash-row">
+      <span class="pill">${esc(entry.platform === "antigravity" ? t("antigravity") : "Codex")}</span>
+      <b>${esc(entry.displayName || entry.id)}</b>
+      <span class="footnote">${fmt(t("trashDaysLeft"), { n: days })}</span>
+      <span class="spacer"></span>
+      <button class="ghost small" data-action="trashRestore" data-id="${esc(entry.id)}" ${S.busy.trash ? "disabled" : ""}>${t("restore")}</button>
+      <button class="ghost small" data-action="trashExport" data-id="${esc(entry.id)}">${t("exportEntry")}</button>
+      <button class="ghost small danger" data-action="trashDelete" data-id="${esc(entry.id)}" ${S.busy.trash ? "disabled" : ""}>${t("deleteForever")}</button>
+    </div>`;
+  }).join("");
+  return `
+  <div class="modal">
+    <div class="modal-card codex-modal-card">
+      <h2>${t("trash")}</h2>
+      <div class="modal-sub">${t("trashHint")}</div>
+      ${trash.error ? `<div class="card" role="alert"><div>${esc(trash.error)}</div></div>` : ""}
+      <div class="stack trash-list">${entries.length ? rows : `<div class="muted">${t("trashEmpty")}</div>`}</div>
+      <div class="codex-modal-actions">
+        ${entries.length ? `<button class="ghost small danger" data-action="trashEmpty" ${S.busy.trash ? "disabled" : ""}>${t("emptyTrash")}</button>` : ""}
+        <span class="spacer"></span>
+        <button class="btn" data-action="trashClose">${t("close")}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
 function accountsPage() {
   const { accounts, byId, ordered } = orderingState();
   const deviceLogin = S.deviceLogin;
@@ -2246,6 +2281,7 @@ function accountsPage() {
     <input type="file" id="accounts-json-file" accept=".json,application/json" hidden data-action="importJsonFile" data-on="change">
     ${sleeping.length ? `<button class="ghost" data-action="accountsWakeSleeping" ${S.busy.quotas ? "disabled" : ""}>${fmt(t("accountWakeSleepingN"), { n: sleeping.length })}</button>` : ""}
     <button class="ghost" data-action="refreshQuotas" ${S.busy.quotas ? "disabled" : ""}>${t("refreshQuotas")}</button>
+    <button class="ghost" data-action="trashOpen">${t("trash")}${S.trash && S.trash.entries && S.trash.entries.length ? ` (${S.trash.entries.length})` : ""}</button>
     <span class="footnote">${t("importHint")}</span>
   </div>
   <div class="card">
@@ -2266,6 +2302,7 @@ function accountsPage() {
     ${cards || `<div class="card"><div class="muted">${t("warnNoAccounts")}</div></div>`}
   </div>
   ${poolModal()}
+  ${trashModal()}
   ${pasteLoginModal()}
   ${launchModal()}
   ${accountSettingsModal()}`;
@@ -2681,6 +2718,7 @@ function settingsPage() {
       <label class="card-toggle"><input type="checkbox" ${settings.notifyLowQuota !== false ? "checked" : ""} data-action="notifyDetailToggle" data-id="notifyLowQuota" data-on="change"> ${t("notifyLowQuota")}</label>
       <label class="card-toggle"><input type="checkbox" ${settings.notifyScheduler !== false ? "checked" : ""} data-action="notifyDetailToggle" data-id="notifyScheduler" data-on="change"> ${t("notifyScheduler")}</label>
       <label class="card-toggle"><input type="checkbox" ${settings.notifyQuotaReset !== false ? "checked" : ""} data-action="notifyDetailToggle" data-id="notifyQuotaReset" data-on="change"> ${t("notifyQuotaReset")}</label>
+      <label class="card-toggle"><input type="checkbox" ${settings.notifyPoolSwitch === true ? "checked" : ""} data-action="notifyDetailToggle" data-id="notifyPoolSwitch" data-on="change"> ${t("notifyPoolSwitch")}</label>
     </div>
     <div class="footnote">${t("notificationsHint")}</div>
   </div>

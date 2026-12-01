@@ -18,6 +18,7 @@ struct CodexProvidersView: View {
     @ObservedObject private var localStore = LocalModelStore.shared
     @ObservedObject private var localRuntime = LocalInferenceService.shared
     @ObservedObject private var antigravityPool = AntigravityPoolStore.shared
+    @ObservedObject private var accountTrash = AccountTrashStore.shared
     @Binding var selection: MTSection
 
     @State private var route: ProviderRoute?
@@ -31,6 +32,7 @@ struct CodexProvidersView: View {
     @State private var antigravityIssue: AntigravityAuthService.VerificationIssue?
     @State private var pendingAntigravityRemoval: AntigravityAccount?
     @State private var pendingProxyAccount: AntigravityAccount?
+    @State private var showTrash = false
     @State private var proxyDraft: String = ""
     @State private var customEditor: CustomProviderDraft?
     @State private var pendingCustomRemoval: ModelSource?
@@ -184,6 +186,8 @@ struct CodexProvidersView: View {
                 )
             }
         }
+        .sheet(isPresented: $showTrash) { AccountTrashSheet() }
+        .onAppear { accountTrash.load() }
         .sheet(isPresented: $presetPickerShown) {
             ProviderPresetPicker(
                 configured: configuredPresetIDs,
@@ -1861,6 +1865,13 @@ extension CodexProvidersView {
                             }
                             MTGlassButton(title: L("Disconnect all"), systemImage: "xmark.circle", tint: MTTheme.ruby) {
                                 confirmAntigravityDisconnect = true
+                            }
+                            MTGlassButton(
+                                title: String(format: L("Trash (%d)"), accountTrash.count),
+                                systemImage: "trash",
+                                tint: accountTrash.count > 0 ? MTTheme.gold : MTTheme.textSecondary
+                            ) {
+                                showTrash = true
                             }
                         }
                         Spacer(minLength: 0)

@@ -1,7 +1,7 @@
 # Security model
 
 This document describes what Melon Tools protects, what it does not protect,
-and where trust is anchored. It covers the 6.5.4 macOS and Windows builds.
+and where trust is anchored. It covers the 6.5.5 macOS and Windows builds.
 The 6.x bundle adds a nested llama.cpp runtime, which is covered by the same
 signing/notarization rules once Developer ID credentials exist.
 
@@ -17,7 +17,7 @@ signing/notarization rules once Developer ID credentials exist.
   Gateway) and to GitHub for updates.
 - **Verified updates.** The updater accepts HTTPS GitHub hosts only and checks
   the downloaded file's SHA-256 before installing it.
-- **Signing is not yet available.** The 6.5.4 builds are ad-hoc signed (macOS) and the Windows exe/installer are unsigned. This is a distribution-integrity gap, not a runtime
+- **Signing is not yet available.** The 6.5.5 builds are ad-hoc signed (macOS) and the Windows exe/installer are unsigned. This is a distribution-integrity gap, not a runtime
   vulnerability; see [Signing and notarization](#signing-and-notarization).
 
 ## Data at rest
@@ -27,6 +27,7 @@ signing/notarization rules once Developer ID credentials exist.
 | Path | Contents | Protection |
 |------|----------|------------|
 | `~/Library/Application Support/MelonTools/codex/accounts.json` | Account records, OAuth tokens | Atomic write with mode `0600`; not encrypted at rest |
+| `~/Library/Application Support/MelonTools/trash.json` | Removed accounts, same tokens, kept 30 days | Atomic write with mode `0600`; not encrypted at rest; pruned to 50 entries |
 | `~/Library/Application Support/MelonTools/gateway/api-key` | Gateway bearer key | `0600` |
 | `~/Library/Application Support/MelonTools/gateway/management-secret` | Sidecar management secret | `0600` |
 | `~/Library/Application Support/MelonTools/gateway/config.yaml` | Gateway config, provider keys, access key | `0600` |
@@ -43,6 +44,8 @@ can read the tokens. **Enable FileVault and protect backups.**
 | Path | Contents | Protection |
 |------|----------|------------|
 | `%APPDATA%\MelonTools\codex\accounts.json` | Account records, OAuth tokens | Token fields (`id_token`, `access_token`, `refresh_token`) are DPAPI-protected as `dpapi2:<base64>` with application entropy under the current user. Legacy `dpapi:` (v1) and plaintext values are migrated on the next save; plaintext that looks like a tag is stored as `plain:<base64>` |
+| `%APPDATA%\MelonTools\trash.json` | Removed Codex accounts and Antigravity auth files, kept 30 days | The same DPAPI protection as the live pools; pruned to 50 entries; a corrupt or newer file is never overwritten |
+| `%APPDATA%\MelonTools\exports\trash-*.json` | Deliberate trash export | Written only after an explicit warning; the file is a working credential |
 | `%APPDATA%\MelonTools\settings.json` | API keys, management secret, settings | Secret fields DPAPI-protected (`dpapi2:` prefix) under the current user; legacy `dpapi:`/plaintext is migrated on the next save |
 | `%APPDATA%\MelonTools\gateway\config.yaml` | Gateway config, provider keys, access key | Plaintext required by the engine; protected by the user-profile ACL, not DPAPI |
 | `%APPDATA%\MelonTools\gateway\auths\*.json` | Account auth files used by the engine | User-profile ACL |

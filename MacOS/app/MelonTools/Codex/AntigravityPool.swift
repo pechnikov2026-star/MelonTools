@@ -165,6 +165,12 @@ final class AntigravityPoolStore: ObservableObject {
     // MARK: - Account actions
 
     func remove(_ account: AntigravityAccount) async {
+        // Copy the engine file into the recycle bin first: the delete below is
+        // the only copy the pool otherwise has.
+        if let file = AntigravityAuthService.authFiles().first(where: { $0.name == account.name }),
+           let data = try? Data(contentsOf: URL(fileURLWithPath: file.path)) {
+            AccountTrashStore.shared.add(antigravity: file, contents: data)
+        }
         guard AntigravityAuthService.shared.deleteAuthFile(named: account.name) else {
             lastError = L("Could not remove the account file.")
             return
