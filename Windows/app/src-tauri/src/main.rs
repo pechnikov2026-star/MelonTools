@@ -817,7 +817,11 @@ fn check_pool_switch(app: &tauri::AppHandle, state: &AppState) {
         return;
     }
     let accounts = vault::accounts();
-    let (order, _blocked) = routing::resolve(&accounts, &settings.routing_strategy, &settings.priority_order);
+    let (order, _blocked) = routing::resolve(
+        &accounts,
+        &settings.routing_strategy,
+        &settings.priority_order,
+    );
     let Some(leader_id) = order.first().cloned() else {
         return;
     };
@@ -861,16 +865,32 @@ fn check_pool_switch(app: &tauri::AppHandle, state: &AppState) {
             "{} → {} · {}% 5 h · {}% weekly",
             from.display_name(),
             to.display_name(),
-            to.quota.as_ref().and_then(|q| q.hourly_remaining_percent).map(|v| v.round() as i64).unwrap_or(0),
-            to.quota.as_ref().and_then(|q| q.weekly_remaining_percent).map(|v| v.round() as i64).unwrap_or(0),
+            to.quota
+                .as_ref()
+                .and_then(|q| q.hourly_remaining_percent)
+                .map(|v| v.round() as i64)
+                .unwrap_or(0),
+            to.quota
+                .as_ref()
+                .and_then(|q| q.weekly_remaining_percent)
+                .map(|v| v.round() as i64)
+                .unwrap_or(0),
         )
     } else {
         format!(
             "{} → {} · {}% 5 ч · {}% неделя",
             from.display_name(),
             to.display_name(),
-            to.quota.as_ref().and_then(|q| q.hourly_remaining_percent).map(|v| v.round() as i64).unwrap_or(0),
-            to.quota.as_ref().and_then(|q| q.weekly_remaining_percent).map(|v| v.round() as i64).unwrap_or(0),
+            to.quota
+                .as_ref()
+                .and_then(|q| q.hourly_remaining_percent)
+                .map(|v| v.round() as i64)
+                .unwrap_or(0),
+            to.quota
+                .as_ref()
+                .and_then(|q| q.weekly_remaining_percent)
+                .map(|v| v.round() as i64)
+                .unwrap_or(0),
         )
     };
     guard.pool_leader_id = Some(leader_id);

@@ -81,8 +81,8 @@ fn read_file() -> Result<TrashFile, String> {
             entries: Vec::new(),
         });
     }
-    let mut value: Value =
-        serde_json::from_str(&text).map_err(|_| "файл корзины повреждён и не будет перезаписан".to_string())?;
+    let mut value: Value = serde_json::from_str(&text)
+        .map_err(|_| "файл корзины повреждён и не будет перезаписан".to_string())?;
     unprotect(&mut value);
     let file: TrashFile = serde_json::from_value(value)
         .map_err(|_| "файл корзины повреждён и не будет перезаписан".to_string())?;
@@ -104,7 +104,9 @@ fn write_file(file: &TrashFile) -> Result<(), String> {
     {
         use std::io::Write;
         let mut handle = std::fs::File::create(&tmp).map_err(|e| e.to_string())?;
-        handle.write_all(data.as_bytes()).map_err(|e| e.to_string())?;
+        handle
+            .write_all(data.as_bytes())
+            .map_err(|e| e.to_string())?;
         handle.sync_all().map_err(|e| e.to_string())?;
     }
     std::fs::rename(&tmp, &path).map_err(|e| e.to_string())
@@ -174,7 +176,8 @@ fn prune(file: &mut TrashFile, now: i64) -> bool {
     file.entries.retain(|entry| entry.expires_at > now);
     let mut changed = file.entries.len() != before;
     if file.entries.len() > MAX_ENTRIES {
-        file.entries.sort_by_key(|entry| std::cmp::Reverse(entry.deleted_at));
+        file.entries
+            .sort_by_key(|entry| std::cmp::Reverse(entry.deleted_at));
         file.entries.truncate(MAX_ENTRIES);
         changed = true;
     }
@@ -203,7 +206,8 @@ pub fn add_codex(account: &Value) -> Result<(), String> {
         .or_else(|| account.get("displayName").and_then(|value| value.as_str()))
         .unwrap_or("Codex")
         .to_string();
-    file.entries.retain(|entry| !(entry.platform == "codex" && entry.id == id));
+    file.entries
+        .retain(|entry| !(entry.platform == "codex" && entry.id == id));
     file.entries.insert(
         0,
         Entry {
@@ -318,7 +322,11 @@ pub fn restore(id: &str) -> Result<String, String> {
 
 fn restore_codex(account: Value) -> Result<(), String> {
     let already = vault::accounts().iter().any(|existing| {
-        existing.id == account.get("id").and_then(|value| value.as_str()).unwrap_or("")
+        existing.id
+            == account
+                .get("id")
+                .and_then(|value| value.as_str())
+                .unwrap_or("")
             || (account
                 .get("email")
                 .and_then(|value| value.as_str())
@@ -375,7 +383,13 @@ pub fn export_to_file(id: &str) -> Result<PathBuf, String> {
     let text = export(id)?;
     let safe: String = id
         .chars()
-        .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.' { c } else { '-' })
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.' {
+                c
+            } else {
+                '-'
+            }
+        })
         .collect();
     let dir = paths::appdata_dir().join("exports");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;

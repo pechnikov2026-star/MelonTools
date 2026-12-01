@@ -153,14 +153,21 @@ pub fn quarantine(path: &std::path::Path) -> Option<PathBuf> {
         .file_name()
         .map(|f| f.to_string_lossy().to_string())
         .unwrap_or_else(|| "store".to_string());
-    let dir = path.parent().map(|parent| parent.to_path_buf()).unwrap_or_default();
+    let dir = path
+        .parent()
+        .map(|parent| parent.to_path_buf())
+        .unwrap_or_default();
     prune_quarantine(&dir, &name);
     // The same broken bytes are quarantined once: an app that cannot read its
     // store must not stack identical credential copies on every launch.
     if let Ok(data) = std::fs::read(path) {
         if let Some(existing) = quarantine_siblings(&dir, &name)
             .into_iter()
-            .find(|candidate| std::fs::read(candidate).map(|other| other == data).unwrap_or(false))
+            .find(|candidate| {
+                std::fs::read(candidate)
+                    .map(|other| other == data)
+                    .unwrap_or(false)
+            })
         {
             // A locked file must not hide the copy that already exists.
             let _ = std::fs::remove_file(path);
@@ -259,7 +266,10 @@ mod tests {
         assert_eq!(first, second);
         assert!(first.exists());
         assert!(!store.exists());
-        let copies = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).count();
+        let copies = std::fs::read_dir(&dir)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .count();
         assert_eq!(copies, 1);
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -304,7 +314,11 @@ mod tests {
         let old = dir.join("accounts.json.corrupt-1");
         let fresh = dir.join("accounts.json.corrupt-2");
         let now = std::time::SystemTime::now();
-        touch(&old, "{}", now - std::time::Duration::from_secs(31 * 24 * 3600));
+        touch(
+            &old,
+            "{}",
+            now - std::time::Duration::from_secs(31 * 24 * 3600),
+        );
         touch(&fresh, "{}", now);
 
         prune_quarantine(&dir, "accounts.json");
