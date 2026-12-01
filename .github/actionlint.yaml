@@ -1,0 +1,6 @@
+# macos-26-intel is a GitHub-hosted label that the bundled actionlint
+# release does not know yet. The release job has run on it, so declare it
+# instead of downgrading the runner.
+self-hosted-runner:
+  labels:
+    - macos-26-intel
