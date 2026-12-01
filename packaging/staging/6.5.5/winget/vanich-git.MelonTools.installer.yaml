@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: vanich-git.MelonTools
+PackageVersion: 6.5.5
+InstallerLocale: en-US
+MinimumOSVersion: 10.0.17763.0
+Architecture: x64
+InstallerType: nullsoft
+Installers:
+  - Architecture: x64
+    InstallerType: nullsoft
+    InstallerUrl: https://github.com/vanich-git/MelonTools/releases/download/v6.5.5/MelonTools-6.5.5-setup.exe
+    InstallerSha256: B2E6B1BE836370E1016278AF26AC648EEAC655799A718745BB91CEDEF5DF4617
+    InstallerSwitches:
+      Silent: /S
+ManifestType: installer
+ManifestVersion: 1.6.0

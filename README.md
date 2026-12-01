@@ -78,7 +78,18 @@ shasum -a 256 -c MelonTools.dmg.sha256          # macOS
 certutil -hashfile MelonTools-setup.exe SHA256  # Windows
 ```
 
-## What's new in 6.5.4 (latest build)
+## What's new in 6.5.5 (latest build)
+
+> **macOS is ad-hoc signed and Windows is unsigned.** Gatekeeper and SmartScreen
+> block the first launch, so check the SHA-256 before opening the file. The full
+> notes are in [MacOS/RELEASE_NOTES.md](MacOS/RELEASE_NOTES.md).
+
+- **Account trash.** Removing a Codex or Antigravity account no longer erases its credentials on the spot: it moves to a shared trash for 30 days, where it can be restored into the pool, exported on purpose, or deleted for good. Both platforms keep at most 50 entries and refuse to overwrite a file they cannot read; Windows seals the stored tokens with DPAPI and macOS writes the file with mode 0600.
+- **Pool switch notice.** An opt-in notification says when the pool leader was blocked and another account took over, with the new leader's remaining 5-hour and weekly quota. A manual reorder stays silent, and the same pair is announced once per 10 minutes. macOS and Windows.
+- **Safer config quarantine.** A store that cannot be read is copied aside once instead of on every launch: identical copies are deduplicated, five are kept, and anything older than 30 days is dropped. macOS and Windows now share the rule.
+- **Build metadata.** macOS build 79 and Windows 6.5.5.
+
+## Earlier: 6.5.4
 
 > **macOS is ad-hoc signed and Windows is unsigned.** Gatekeeper and SmartScreen
 > block the first launch, so check the SHA-256 before opening the file. The full
@@ -91,17 +102,6 @@ certutil -hashfile MelonTools-setup.exe SHA256  # Windows
 - **Downloads.** Model downloads accept Hugging Face hosts only.
 - **Windows.** OAuth callback has a read timeout, scheduler writes are serialized, UAC fallback really elevates, vault writes are fsynced, folder buttons work, and signing timestamps use HTTPS.
 - **Build metadata.** macOS build 78 and Windows 6.5.4.
-
-## Next: 6.5.5
-
-> **macOS is ad-hoc signed and Windows is unsigned.** Gatekeeper and SmartScreen
-> block the first launch, so check the SHA-256 before opening the file. The full
-> notes are in [MacOS/RELEASE_NOTES.md](MacOS/RELEASE_NOTES.md).
-
-- **Account trash.** Removing a Codex or Antigravity account no longer erases its credentials on the spot: it moves to a shared trash for 30 days, where it can be restored into the pool, exported on purpose, or deleted for good. Both platforms keep at most 50 entries and refuse to overwrite a file they cannot read; Windows seals the stored tokens with DPAPI and macOS writes the file with mode 0600.
-- **Pool switch notice.** An opt-in notification says when the pool leader was blocked and another account took over, with the new leader's remaining 5-hour and weekly quota. A manual reorder stays silent, and the same pair is announced once per 10 minutes. macOS and Windows.
-- **Safer config quarantine.** A store that cannot be read is copied aside once instead of on every launch: identical copies are deduplicated, five are kept, and anything older than 30 days is dropped. macOS and Windows now share the rule.
-- **Build metadata.** macOS build 79 and Windows 6.5.5.
 
 ## Earlier: 6.5.2
 
