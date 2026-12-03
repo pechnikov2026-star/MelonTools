@@ -270,6 +270,9 @@ final class KeyHealthStore: ObservableObject {
         if let data = try? Data(contentsOf: storeURL),
            let decoded = try? JSONDecoder().decode(Snapshot.self, from: data) {
             snapshot = decoded
+            // Publish immediately: after a restart the persisted rests must be
+            // visible without waiting for the first new telemetry line.
+            publish()
         }
     }
 
