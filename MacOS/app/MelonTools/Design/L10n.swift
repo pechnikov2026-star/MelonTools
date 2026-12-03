@@ -2039,6 +2039,9 @@ final class L10n: ObservableObject {
             "Файл аккаунта не является корректным UTF-8, поэтому он не сохранён для восстановления.",
         "Codex pool switched": "Пул Codex переключился",
         "Notify when the pool switches accounts": "Уведомлять о переключении пула",
+        "Extra keys": "Дополнительные ключи",
+        "One key per line. The pool is the primary key plus these, in line order; the engine rotates it.":
+            "По одному ключу в строке. Пул = основной ключ + эти, в порядке строк; ротацию делает движок.",
 
 
 
