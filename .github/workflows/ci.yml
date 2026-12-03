@@ -16,7 +16,10 @@ concurrency:
 jobs:
   macos:
     name: macOS app and UI syntax
-    runs-on: macos-15
+    # macos-15 (arm64) kept failing to acquire a hosted runner on this fork
+    # ("not acquired ... after multiple attempts"); the Intel label below is
+    # the same one release.yml already validated.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - name: Check out the repository
