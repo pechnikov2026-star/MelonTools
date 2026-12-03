@@ -217,6 +217,10 @@ pub struct Settings {
     /// blocked. Opt-in: it narrates a handover the user did not ask for.
     #[serde(default)]
     pub notify_pool_switch: bool,
+    /// Toast when a provider credential trips the key-health breaker. Opt-in
+    /// for the same reason: the engine already routes around the failure.
+    #[serde(default)]
+    pub notify_key_health: bool,
     /// Account id that led the routing order after the last quota pass.
     #[serde(default)]
     pub pool_leader_id: Option<String>,
@@ -352,6 +356,7 @@ impl Default for Settings {
             notify_scheduler: true,
             notify_quota_reset: true,
             notify_pool_switch: false,
+            notify_key_health: false,
             pool_leader_id: None,
             pool_switch_notified: None,
             pool_switch_notified_at: None,

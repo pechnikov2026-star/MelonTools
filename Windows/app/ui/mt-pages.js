@@ -56,6 +56,7 @@ function claudeCard(settings) {
         <input type="password" id="claude-key" value="${esc(settings.claudeApiKey || "")}" placeholder="sk-ant-…">
       </label>
       ${extraKeysField("claude", settings, "claudeKeys", settings.claudeApiKey)}
+      ${keyHealthChips("claude", settings)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="claude-enabled" ${settings.claudeEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
@@ -370,6 +371,7 @@ function openRouterCard(settings) {
         <input type="password" id="or-key" value="${esc(settings.openrouterKey || "")}" placeholder="sk-or-v1-…">
       </label>
       ${extraKeysField("or", settings, "openrouterKeys", settings.openrouterKey)}
+      ${keyHealthChips("openrouter", settings)}
       <div class="row">
         <label class="field" style="flex:1">
           <span>${t("orSort")}</span>
@@ -485,6 +487,7 @@ function openCodeCard(settings) {
         <input type="password" id="oc-key" value="${esc(settings.opencodeKey || "")}" placeholder="oc_sk_…">
       </label>
       ${extraKeysField("oc", settings, "opencodeKeys", settings.opencodeKey)}
+      ${keyHealthChips("opencode", settings)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="oc-enabled" ${settings.opencodeEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
@@ -518,6 +521,7 @@ function commandCodeCard(settings) {
         <input type="password" id="cc-key" value="${esc(settings.commandcodeKey || "")}" placeholder="cmd_…">
       </label>
       ${extraKeysField("cc", settings, "commandcodeKeys", settings.commandcodeKey)}
+      ${keyHealthChips("commandcode", settings)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="cc-enabled" ${settings.commandcodeEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
@@ -548,6 +552,7 @@ function deepInfraCard(settings) {
         <input type="password" id="di-key" value="${esc(settings.deepinfraKey || "")}" placeholder="di_…">
       </label>
       ${extraKeysField("di", settings, "deepinfraKeys", settings.deepinfraKey)}
+      ${keyHealthChips("deepinfra", settings)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="di-enabled" ${settings.deepinfraEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
@@ -575,6 +580,7 @@ function nvidiaCard(settings) {
         <input type="password" id="nvidia-key" value="${esc(settings.nvidiaKey || "")}" autocomplete="off">
       </label>
       ${extraKeysField("nvidia", settings, "nvidiaKeys", settings.nvidiaKey)}
+      ${keyHealthChips("nvidia", settings)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="nvidia-enabled" ${settings.nvidiaEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
@@ -609,6 +615,7 @@ function vercelCard(settings) {
         <input type="password" id="vc-key" value="${esc(settings.vercelKey || "")}" placeholder="vck_…">
       </label>
       ${extraKeysField("vc", settings, "vercelKeys", settings.vercelKey)}
+      ${keyHealthChips("vercel", settings)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="vc-enabled" ${settings.vercelEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
@@ -639,6 +646,47 @@ function extraKeysField(id, settings, keysField, primaryValue) {
   </label>`;
 }
 
+/// Configured pool keys of a provider, primary first: the labels for the
+/// health chips are matched against these tails.
+function providerPoolKeys(provider, settings) {
+  const map = {
+    openrouter: [settings.openrouterKey, settings.openrouterKeys],
+    opencode: [settings.opencodeKey, settings.opencodeKeys],
+    commandcode: [settings.commandcodeKey, settings.commandcodeKeys],
+    deepinfra: [settings.deepinfraKey, settings.deepinfraKeys],
+    nvidia: [settings.nvidiaKey, settings.nvidiaKeys],
+    vercel: [settings.vercelKey, settings.vercelKeys],
+    zai: [settings.zaiKey, settings.zaiKeys],
+    claude: [settings.claudeApiKey, settings.claudeKeys],
+  };
+  const pair = map[provider] || [[], []];
+  return [pair[0]].concat(Array.isArray(pair[1]) ? pair[1] : [])
+    .map((key) => String(key || "").trim())
+    .filter(Boolean);
+}
+
+/// Per-credential health chips from key_health_get. Auth strings arrive
+/// verbatim from telemetry; the friendly label matches a configured pool key
+/// by its tail and falls back to the raw auth.
+function keyHealthChips(provider, settings) {
+  const providers = (S.keyHealth && S.keyHealth.providers) || {};
+  const entries = Object.entries(providers[provider] || {});
+  if (!entries.length) return "";
+  const pool = providerPoolKeys(provider, settings);
+  const chips = entries.map(([auth, info]) => {
+    let label = auth;
+    const hit = pool.findIndex((key) => key.endsWith(auth.slice(-6)) || auth.endsWith(key.slice(-6)));
+    if (hit >= 0) label = `${esc(t("keyLabel"))} #${hit + 1}`;
+    if (label.length > 20) label = `${label.slice(0, 17)}…`;
+    if (info && info.state === "cooling") {
+      const left = Math.max(1, Math.ceil((info.secondsLeft || 0) / 60));
+      return `<span class="pill">${esc(label)} · ${left} ${esc(t("minShort"))}</span>`;
+    }
+    return `<span class="pill ok">${esc(label)}</span>`;
+  });
+  return `<div class="row" style="flex-wrap:wrap;gap:6px">${chips.join("")}</div>`;
+}
+
 // MARK: - Z.ai provider
 
 function zaiCard(settings) {
@@ -656,6 +704,7 @@ function zaiCard(settings) {
         <input type="password" id="zai-key" value="${esc(settings.zaiKey || "")}" placeholder="id.secret">
       </label>
       ${extraKeysField("zai", settings, "zaiKeys", settings.zaiKey)}
+      ${keyHealthChips("zai", settings)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="zai-enabled" ${settings.zaiEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
