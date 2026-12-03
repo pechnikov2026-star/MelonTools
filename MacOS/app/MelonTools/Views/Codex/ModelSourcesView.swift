@@ -182,7 +182,8 @@ struct CodexProvidersView: View {
                     apiProtocol: result.apiProtocol,
                     apiKey: result.apiKey,
                     priority: result.priority,
-                    models: result.models
+                    models: result.models,
+                    extraKeys: result.extraKeys
                 )
             }
         }
@@ -985,6 +986,46 @@ struct CodexProvidersView: View {
         }
     }
 
+    /// Extra API keys of a provider pool: one per line in a compact editor,
+    /// written through the store. The store persists the pool, mirrors it
+    /// into the source and re-applies the gateway config, so the engine
+    /// starts rotating without "Load models".
+    private func extraKeysRow(_ kind: ModelSource.Kind) -> some View {
+        let binding = Binding<String>(
+            get: { sources.extraKeys(for: kind).joined(separator: "\n") },
+            set: { text in
+                let keys = text
+                    .split(separator: "\n", omittingEmptySubsequences: true)
+                    .map(String.init)
+                sources.setExtraKeys(keys, for: kind)
+            }
+        )
+        return VStack(alignment: .leading, spacing: MTTheme.s1) {
+            Text(L("Extra keys"))
+                .font(MTTheme.mono(9))
+                .foregroundStyle(MTTheme.textSecondary)
+            TextEditor(text: binding)
+                .font(MTTheme.mono(11))
+                .frame(maxWidth: 360, minHeight: 46, maxHeight: 46)
+                .scrollContentBackground(.hidden)
+            Text(L("One key per line. The pool is the primary key plus these, in line order; the engine rotates it."))
+                .font(MTTheme.mono(9))
+                .foregroundStyle(MTTheme.textTertiary)
+        }
+    }
+
+    /// The provider whose extra-keys editor belongs to this route, if the
+    /// route has a key pool at all.
+    private func extrasKind(_ route: ProviderRoute) -> ModelSource.Kind? {
+        switch route {
+        case .commandCode: return .commandCode
+        case .deepInfra: return .deepInfra
+        case .nvidia: return .nvidia
+        case .zai: return .zai
+        default: return nil
+        }
+    }
+
     private func modelBlock(source: ModelSource) -> some View {
         VStack(alignment: .leading, spacing: MTTheme.s2) {
             VStack(alignment: .leading, spacing: MTTheme.s2) {
@@ -1307,6 +1348,7 @@ extension CodexProvidersView {
                 keyRow(key: $sources.openRouterKey) {
                     Task { await sources.loadOpenRouterModels() }
                 }
+                extraKeysRow(.openRouter)
                 if let stats {
                     HStack(alignment: .top, spacing: MTTheme.s4) {
                         MTMetricTile(
@@ -1364,6 +1406,7 @@ extension CodexProvidersView {
                 keyRow(key: $sources.openCodeKey) {
                     Task { await sources.loadOpenCodeModels() }
                 }
+                extraKeysRow(.openCode)
                 if let stats {
                     HStack(alignment: .top, spacing: MTTheme.s4) {
                         MTMetricTile(title: L("Workspace"), value: stats.workspace ?? "-", caption: stats.orgID ?? L("Personal"))
@@ -1417,6 +1460,9 @@ extension CodexProvidersView {
                         }
                     }
                 }
+                if let extrasKind = extrasKind(route) {
+                    extraKeysRow(extrasKind)
+                }
                 if source != nil {
                     modelsMeter(source: source!)
                 }
@@ -1441,6 +1487,7 @@ extension CodexProvidersView {
                 keyRow(key: $sources.vercelKey) {
                     Task { await sources.loadVercelModels() }
                 }
+                extraKeysRow(.vercel)
                 if let stats {
                     HStack(alignment: .top, spacing: MTTheme.s4) {
                         MTMetricTile(title: L("Balance"), value: stats.balance.map(money) ?? "-", caption: L("Team wallet"), tint: MTTheme.emerald)
@@ -1525,6 +1572,7 @@ extension CodexProvidersView {
                 Text(L("The fallback key is only used when no OAuth account serves the models."))
                     .font(MTTheme.mono(9))
                     .foregroundStyle(MTTheme.textTertiary)
+                extraKeysRow(.claude)
                 sessionLine(provider: "claude")
             }
         }
