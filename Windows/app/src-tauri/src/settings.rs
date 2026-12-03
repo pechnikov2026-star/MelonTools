@@ -183,8 +183,12 @@ pub struct Settings {
     /// and management calls authenticate with it. Generated once, persisted.
     pub management_secret: String,
     /// Routing: auto | quotaHighFirst | quotaLowFirst | planHighFirst |
-    /// planLowFirst | expirySoonFirst | custom
+    /// planLowFirst | expirySoonFirst | survivalFirst | scored | custom
     pub routing_strategy: String,
+    /// Weight set of the `scored` routing strategy: shipFast | costSaver |
+    /// qualityFirst | reliabilityFirst | chaos. Ignored by every other
+    /// strategy.
+    pub scoring_mode: String,
     /// Gateway strategy written to `config.yaml`: weighted | roundRobin |
     /// fillFirst. Separate from `routing_strategy`, which orders the accounts
     /// inside the pool before the engine ever sees them.
@@ -343,6 +347,7 @@ impl Default for Settings {
             custom_providers: Vec::new(),
             management_secret: String::new(),
             routing_strategy: "auto".to_string(),
+            scoring_mode: "shipFast".to_string(),
             gateway_strategy: "weighted".to_string(),
             priority_order: Vec::new(),
             session_affinity: true,
@@ -610,6 +615,9 @@ pub fn load_from(path: &std::path::Path) -> Settings {
     }
     if s.routing_strategy.is_empty() {
         s.routing_strategy = "auto".to_string();
+    }
+    if s.scoring_mode.is_empty() {
+        s.scoring_mode = "shipFast".to_string();
     }
     if s.gateway_strategy.is_empty() {
         s.gateway_strategy = "weighted".to_string();
