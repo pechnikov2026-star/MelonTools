@@ -59,7 +59,7 @@ final class BurnRateTests: XCTestCase {
         var account = CodexAccount(tokens: CodexTokens())
         account.id = id
         account.planType = plan
-        let quota = CodexQuota()
+        var quota = CodexQuota()
         quota.hourlyRemainingPercent = hourly
         quota.weeklyRemainingPercent = weekly
         account.quota = quota
