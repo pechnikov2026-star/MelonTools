@@ -545,7 +545,7 @@ enum CodexRoutingPlanner {
             guard hours.isFinite else { return 10 }
             return max(1, Int((min(hours, 24) / 24 * 10).rounded()))
         default:
-            return quotaWeight(account)
+            return CodexGatewayService.quotaWeight(account)
         }
     }
 

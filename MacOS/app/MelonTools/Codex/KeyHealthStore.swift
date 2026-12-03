@@ -125,8 +125,7 @@ final class KeyHealthStore: ObservableObject {
     private func apply(record: CodexGatewayService.UsageRecord, now: TimeInterval) {
         guard !record.auth.isEmpty, record.auth != "none", now - record.time.timeIntervalSince1970 <= Self.windowSeconds else { return }
         let key = "\(record.provider)|\(record.auth)"
-        let entry = snapshot.entries[key] ?? Entry()
-        var entry = entry
+        var entry = snapshot.entries[key] ?? Entry()
         entry.lastStatus = record.status
         entry.lastModel = record.model
         if (200..<300).contains(record.status) {

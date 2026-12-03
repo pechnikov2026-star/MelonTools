@@ -904,9 +904,10 @@ final class CodexStore: ObservableObject {
         save()
         let gateway = CodexGatewayService.shared
         let priorities = effectivePriorities()
-        gateway.syncAccountsLive(accounts, priorities: priorities, poolSlugs: CodexPoolModelsStore.shared.slugs)
+        let weights = effectiveWeights()
+        gateway.syncAccountsLive(accounts, priorities: priorities, weights: weights, poolSlugs: CodexPoolModelsStore.shared.slugs)
         if gateway.isRunning {
-            appliedRoutingSignature = routingSignature(priorities: priorities)
+            appliedRoutingSignature = routingSignature(priorities: priorities, weights: weights)
         }
         ModelSourcesStore.shared.syncCatalogIfNeeded()
     }
@@ -1541,8 +1542,9 @@ final class CodexStore: ObservableObject {
             if !ok { fallback = true }
         }
         if fallback {
-            gateway.syncAccountsLive(accounts, priorities: effectivePriorities())
-            appliedRoutingSignature = routingSignature(priorities: effectivePriorities())
+            let weights = effectiveWeights()
+            gateway.syncAccountsLive(accounts, priorities: effectivePriorities(), weights: weights)
+            appliedRoutingSignature = routingSignature(priorities: effectivePriorities(), weights: weights)
         }
     }
 
