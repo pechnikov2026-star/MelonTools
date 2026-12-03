@@ -32,6 +32,7 @@ final class KeyHealthStoreTests: XCTestCase {
     func testOrdinaryFailuresTripTheFirstLadderStep() {
         let store = makeStore()
         failures(store, count: 12)
+        store.tick()
         let chips = store.providers["zai"] ?? []
         XCTAssertEqual(chips.count, 1)
         XCTAssertTrue(chips[0].cooling, "12 failures in the window must trip the breaker")
@@ -41,9 +42,10 @@ final class KeyHealthStoreTests: XCTestCase {
     func testHardStatusesTripAfterThree() {
         let store = makeStore()
         failures(store, count: 3, status: 401)
+        store.tick()
         let chips = store.providers["zai"] ?? []
-        XCTAssertEqual(chips.count, 1)
-        XCTAssertTrue(chips[0].cooling, "401 is a broken credential, not a hiccup")
+        XCTAssertEqual(chips.count, 1, "401 is a broken credential, not a hiccup")
+        XCTAssertTrue(chips[0].cooling)
     }
 
     func testEventsWithoutAuthAndStaleEventsAreIgnored() {
@@ -60,6 +62,7 @@ final class KeyHealthStoreTests: XCTestCase {
         for _ in 0..<5 {
             store.record(record(provider: "zai", auth: "k", status: 200, secondsAgo: 10))
         }
+        store.tick()
         let chips = store.providers["zai"] ?? []
         XCTAssertEqual(chips.count, 1)
         XCTAssertFalse(chips[0].cooling, "eleven failures stay under the threshold")

@@ -91,9 +91,10 @@ final class BurnRateTests: XCTestCase {
         )
         XCTAssertEqual(scored.orderedIds, ["calm", "hot"])
 
-        // Without burn data the strategy degrades to headroom order.
+        // Without burn data every account survives unboundedly; Swift's sort
+        // is not stable, so the planner's final id tie-break decides.
         let plain = CodexRoutingPlanner.resolve(accounts: [hot, calm], strategy: .survivalFirst, manualOrder: [])
-        XCTAssertEqual(plain.orderedIds, ["hot", "calm"], "equal headroom keeps the input order")
+        XCTAssertEqual(plain.orderedIds, ["calm", "hot"], "equal headroom falls back to the id order")
     }
 
     func testCostSaverAndQualityFirstDisagreeAboutPlans() {
