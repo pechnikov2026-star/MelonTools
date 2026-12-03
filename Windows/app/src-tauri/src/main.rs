@@ -24,6 +24,7 @@ mod engine_job;
 mod gateway;
 mod history;
 mod instances;
+mod key_health;
 mod live_quota;
 pub mod local_ai;
 mod paths;
@@ -645,6 +646,14 @@ async fn usage_load(limit: Option<usize>) -> Result<Value, String> {
     serde_json::to_value(usage::load(limit)).map_err(|error| error.to_string())
 }
 
+/// Key health report for the provider cards: reads the telemetry tail,
+/// advances the breaker state and returns per-credential status.
+#[tauri::command]
+async fn key_health_get() -> Result<Value, String> {
+    let refresh = key_health::refresh();
+    Ok(key_health::report(&refresh.store))
+}
+
 /// Explicit "Clear history" action of the Usage screen: removes the day files
 /// and reports how many went away, so the UI can refresh in one round trip.
 #[tauri::command]
@@ -809,6 +818,56 @@ fn notify_after_refresh(app: &tauri::AppHandle, state: &AppState, previous: &Pre
     check_low_quota(app, state, previous);
     check_quota_reset(app, state, previous);
     check_pool_switch(app, state);
+}
+
+/// Toast when a provider credential trips the health breaker. Like the pool
+/// switch notice, this narrates what the engine handles on its own, so it is
+/// opt-in; key_health::take_toasts keeps the per-credential debounce.
+/// Last `n` characters of a string, byte-slice safe.
+fn tail(s: &str, n: usize) -> String {
+    let count = s.chars().count();
+    s.chars().skip(count.saturating_sub(n)).collect()
+}
+
+fn check_key_health(app: &tauri::AppHandle, state: &AppState, refresh: &key_health::Refresh) {
+    if refresh.trips.is_empty() {
+        return;
+    }
+    let settings = state.settings();
+    if !settings.notifications || !settings.notify_key_health {
+        return;
+    }
+    let now = chrono::Utc::now().timestamp();
+    let mut store = refresh.store.clone();
+    let toasts = key_health::take_toasts(&mut store, refresh.trips.clone(), now);
+    let _ = key_health::persist(&store);
+    let Some(trip) = toasts.into_iter().next() else {
+        return;
+    };
+    let english = settings.lang == "en";
+    let minutes = (trip.rest_secs / 60).max(1);
+    let key_tail = tail(&trip.auth, 6);
+    let body = if english {
+        format!(
+            "{} · key {}… rests {} min after {} failures",
+            trip.provider, key_tail, minutes, trip.failures
+        )
+    } else {
+        format!(
+            "{} · ключ {}… отдыхает {} мин после {} ошибок",
+            trip.provider, key_tail, minutes, trip.failures
+        )
+    };
+    let _ = app
+        .notification()
+        .builder()
+        .title(if english {
+            "Melon Tools · key cooling down"
+        } else {
+            "Melon Tools · ключ остывает"
+        })
+        .body(body)
+        .show();
 }
 
 /// Toast when the routing leader changes because the previous leader got
@@ -3327,6 +3386,11 @@ fn main() {
                         eprintln!("[gateway] auth sync failed: {error}");
                     }
                     notify_after_refresh(&quota_handle, &state, &previous);
+                    // Key health rides the same cadence: the telemetry tail is
+                    // re-read, the breaker advances and the toast (if the
+                    // switch is on) fires even with the window in the tray.
+                    let health = key_health::refresh();
+                    check_key_health(&quota_handle, &state, &health);
                 }
             });
 
@@ -3408,6 +3472,7 @@ fn main() {
             routing_group_toggle,
             usage_load,
             usage_clear,
+            key_health_get,
             gateway_models,
             vault_list,
             quota_refresh,

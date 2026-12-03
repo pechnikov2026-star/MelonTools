@@ -2725,6 +2725,7 @@ function settingsPage() {
       <label class="card-toggle"><input type="checkbox" ${settings.notifyScheduler !== false ? "checked" : ""} data-action="notifyDetailToggle" data-id="notifyScheduler" data-on="change"> ${t("notifyScheduler")}</label>
       <label class="card-toggle"><input type="checkbox" ${settings.notifyQuotaReset !== false ? "checked" : ""} data-action="notifyDetailToggle" data-id="notifyQuotaReset" data-on="change"> ${t("notifyQuotaReset")}</label>
       <label class="card-toggle"><input type="checkbox" ${settings.notifyPoolSwitch === true ? "checked" : ""} data-action="notifyDetailToggle" data-id="notifyPoolSwitch" data-on="change"> ${t("notifyPoolSwitch")}</label>
+      <label class="card-toggle"><input type="checkbox" ${settings.notifyKeyHealth === true ? "checked" : ""} data-action="notifyDetailToggle" data-id="notifyKeyHealth" data-on="change"> ${t("notifyKeyHealth")}</label>
     </div>
     <div class="footnote">${t("notificationsHint")}</div>
   </div>

@@ -588,6 +588,17 @@ const A = {
     return A.usageLoad(true);
   },
 
+  async keyHealthLoad(force) {
+    if (S.keyHealthLoaded && !force) return;
+    try {
+      S.keyHealth = await inv("key_health_get");
+      S.keyHealthLoaded = true;
+    } catch (error) {
+      // The report is diagnostic; a failure leaves the previous chips alone.
+    }
+    render();
+  },
+
   /// Reload the history files without touching the provider balances.
   usageReload() {
     S.usageLoaded = false;
@@ -3243,7 +3254,7 @@ const A = {
   },
 
   notifyDetailToggle(key, enabled) {
-    if (["notifyLowQuota", "notifyScheduler", "notifyQuotaReset", "notifyPoolSwitch"].indexOf(key) < 0) return;
+    if (["notifyLowQuota", "notifyScheduler", "notifyQuotaReset", "notifyPoolSwitch", "notifyKeyHealth"].indexOf(key) < 0) return;
     run("notify-detail", async () => {
       S.settings = await inv("settings_set", {
         settings: { ...S.settings, [key]: enabled },
