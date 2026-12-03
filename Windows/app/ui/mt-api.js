@@ -117,7 +117,7 @@ function mock(cmd, args) {
   // literal below is the initial snapshot, not a frozen table.
   const mocks = DEMO_MOCKS || (DEMO_MOCKS = {
     app_info: { name: "Melon Tools", version: "4.0.1", platform: "windows", dataDir: "C:\\Users\\you\\AppData\\Roaming\\MelonTools", codexHome: "C:\\Users\\you\\.codex" },
-    settings_get: { port: 18317, apiKey: "sk-melon-demo-7f3c2a91", lang: S.lang, quotaInterval: 300, openrouterKey: "", opencodeKey: "", deepinfraKey: "", vercelKey: "", zaiKey: "", commandcodeKey: "", opencodeEnabled: true, commandcodeEnabled: true, openrouterEnabled: true, deepinfraEnabled: true, vercelEnabled: true, zaiEnabled: true, deepinfraModels: [], vercelModels: [], zaiModels: [], opencodeModels: [], commandcodeModels: [],
+    settings_get: { port: 18317, apiKey: "sk-melon-demo-7f3c2a91", lang: S.lang, quotaInterval: 300, openrouterKey: "", opencodeKey: "", deepinfraKey: "", vercelKey: "", zaiKey: "", commandcodeKey: "", openrouterKeys: [], opencodeKeys: [], deepinfraKeys: [], nvidiaKeys: [], vercelKeys: [], zaiKeys: [], commandcodeKeys: [], claudeKeys: [], opencodeEnabled: true, commandcodeEnabled: true, openrouterEnabled: true, deepinfraEnabled: true, vercelEnabled: true, zaiEnabled: true, deepinfraModels: [], vercelModels: [], zaiModels: [], opencodeModels: [], commandcodeModels: [],
       // Prices for the four models the demo history uses, so the Usage cost
       // card shows a real number instead of the "no prices" caption.
       openrouterModels: [

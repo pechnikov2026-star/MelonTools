@@ -55,6 +55,7 @@ function claudeCard(settings) {
       <label class="field">${t("claudeKey")}
         <input type="password" id="claude-key" value="${esc(settings.claudeApiKey || "")}" placeholder="sk-ant-…">
       </label>
+      ${extraKeysField("claude", settings, "claudeKeys", settings.claudeApiKey)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="claude-enabled" ${settings.claudeEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
@@ -368,6 +369,7 @@ function openRouterCard(settings) {
       <label class="field">${t("orKey")}
         <input type="password" id="or-key" value="${esc(settings.openrouterKey || "")}" placeholder="sk-or-v1-…">
       </label>
+      ${extraKeysField("or", settings, "openrouterKeys", settings.openrouterKey)}
       <div class="row">
         <label class="field" style="flex:1">
           <span>${t("orSort")}</span>
@@ -482,6 +484,7 @@ function openCodeCard(settings) {
       <label class="field">${t("ocKey")}
         <input type="password" id="oc-key" value="${esc(settings.opencodeKey || "")}" placeholder="oc_sk_…">
       </label>
+      ${extraKeysField("oc", settings, "opencodeKeys", settings.opencodeKey)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="oc-enabled" ${settings.opencodeEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
@@ -514,6 +517,7 @@ function commandCodeCard(settings) {
       <label class="field">${t("ccKey")}
         <input type="password" id="cc-key" value="${esc(settings.commandcodeKey || "")}" placeholder="cmd_…">
       </label>
+      ${extraKeysField("cc", settings, "commandcodeKeys", settings.commandcodeKey)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="cc-enabled" ${settings.commandcodeEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
@@ -543,6 +547,7 @@ function deepInfraCard(settings) {
       <label class="field">${t("diKey")}
         <input type="password" id="di-key" value="${esc(settings.deepinfraKey || "")}" placeholder="di_…">
       </label>
+      ${extraKeysField("di", settings, "deepinfraKeys", settings.deepinfraKey)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="di-enabled" ${settings.deepinfraEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
@@ -569,6 +574,7 @@ function nvidiaCard(settings) {
       <label class="field">${t("nvidiaKey")}
         <input type="password" id="nvidia-key" value="${esc(settings.nvidiaKey || "")}" autocomplete="off">
       </label>
+      ${extraKeysField("nvidia", settings, "nvidiaKeys", settings.nvidiaKey)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="nvidia-enabled" ${settings.nvidiaEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
@@ -602,6 +608,7 @@ function vercelCard(settings) {
       <label class="field">${t("vcKey")}
         <input type="password" id="vc-key" value="${esc(settings.vercelKey || "")}" placeholder="vck_…">
       </label>
+      ${extraKeysField("vc", settings, "vercelKeys", settings.vercelKey)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="vc-enabled" ${settings.vercelEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
@@ -616,6 +623,20 @@ function vercelCard(settings) {
       <div class="footnote">${t("vcHint")}</div>
     </div>
   </div>`;
+}
+
+/// One extra-keys textarea: one key per line, top to bottom. The primary key
+/// stays in the password field; the engine receives primary + these extras
+/// as one rotating pool, so line order is the fill-first consumption order.
+function extraKeysField(id, settings, keysField, primaryValue) {
+  const primary = String(primaryValue || "").trim();
+  const extras = (Array.isArray(settings[keysField]) ? settings[keysField] : [])
+    .map((key) => String(key || "").trim())
+    .filter((key) => key && key !== primary);
+  return `<label class="field">${esc(t("extraKeys"))}
+    <textarea id="${id}-extra-keys" rows="2" placeholder="${esc(t("extraKeysPlaceholder"))}" spellcheck="false" autocomplete="off">${esc(extras.join("\n"))}</textarea>
+    <span class="footnote">${esc(t("extraKeysHint"))}</span>
+  </label>`;
 }
 
 // MARK: - Z.ai provider
@@ -634,6 +655,7 @@ function zaiCard(settings) {
       <label class="field">${t("zaiKey")}
         <input type="password" id="zai-key" value="${esc(settings.zaiKey || "")}" placeholder="id.secret">
       </label>
+      ${extraKeysField("zai", settings, "zaiKeys", settings.zaiKey)}
       <div class="row">
         <label class="field" style="flex-direction:row;align-items:center;gap:6px">
           <input type="checkbox" id="zai-enabled" ${settings.zaiEnabled ? "checked" : ""} data-action="providerToggleChanged" data-on="change">
@@ -1045,6 +1067,10 @@ function customProviderModal() {
       <label class="field">${esc(t("customProviderKey"))}
         <input id="custom-key" type="password" value="${esc(draft.apiKey)}" autocomplete="new-password" spellcheck="false" data-action="customProviderField" data-field="apiKey" data-on="input">
         <span class="footnote">${esc(t("customProviderKeyHint"))}</span>
+      </label>
+      <label class="field">${esc(t("extraKeys"))}
+        <textarea id="custom-extra-keys" rows="2" placeholder="${esc(t("extraKeysPlaceholder"))}" spellcheck="false" autocomplete="off" data-action="customProviderField" data-field="apiKeysText" data-on="input">${esc(draft.apiKeysText || "")}</textarea>
+        <span class="footnote">${esc(t("extraKeysHint"))}</span>
       </label>
       <label class="field">${esc(t("providerPriority"))}
         <input id="custom-priority" value="${esc(draft.priority ?? "")}" placeholder="0" inputmode="numeric" autocomplete="off" data-action="customProviderField" data-field="priority" data-on="input">

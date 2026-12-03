@@ -307,7 +307,10 @@ async fn settings_set(
             .settings
             .lock()
             .map_err(|_| "settings lock".to_string())?;
-        let merged = settings::merge_user_payload(payload, &before, &guard);
+        let mut merged = settings::merge_user_payload(payload, &before, &guard);
+        // The in-memory state must carry canonical pools too: the gateway
+        // renders key pools on the fly from both storage forms.
+        settings::sync_key_pools(&mut merged);
         settings::save(&merged)?;
         *guard = merged.clone();
         merged
