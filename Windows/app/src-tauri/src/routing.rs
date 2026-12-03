@@ -30,17 +30,11 @@ pub const SCORING_MODES: [&str; 5] = [
     "chaos",
 ];
 
-/// The scoring factors in fixed order, each normalized to 0…1:
+/// The scoring factors sit in a fixed order, each normalized to 0…1:
 /// headroom (min hourly/weekly), weekly headroom, reset proximity of the
 /// 5-hour window, burn safety (slow consumption), cheaper plan first,
-/// higher plan first, preferred-account affinity.
-const FACTOR_HEADROOM: usize = 0;
-const FACTOR_WEEKLY: usize = 1;
-const FACTOR_RESET: usize = 2;
-const FACTOR_BURN_SAFETY: usize = 3;
-const FACTOR_CHEAP_PLAN: usize = 4;
-const FACTOR_QUALITY_PLAN: usize = 5;
-const FACTOR_PREFERRED: usize = 6;
+/// higher plan first, preferred-account affinity. `packed_score` zips them
+/// with the weight tables below, so both sides must stay in this order.
 const FACTOR_COUNT: usize = 7;
 
 /// Weight of every factor per mode. `chaos` ignores the table and orders by
