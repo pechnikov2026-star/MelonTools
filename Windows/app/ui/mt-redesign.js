@@ -1878,7 +1878,13 @@ function providerRouteMeta(id) {
 function providerKeyValue(settings, id) {
   const field = PROVIDER_KEY_FIELDS[id];
   if (!field) return "";
-  return String(settings[field.field] || "").trim();
+  const primary = String(settings[field.field] || "").trim();
+  if (primary) return primary;
+  // A pool configured with extras only is still a working provider.
+  const pool = settings[`${field.field}s`];
+  return Array.isArray(pool)
+    ? pool.map((key) => String(key || "").trim()).find(Boolean) || ""
+    : "";
 }
 
 function providerRowSubtitle(id) {
