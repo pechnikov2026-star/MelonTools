@@ -1361,10 +1361,13 @@ pub fn sync_accounts(settings: &Settings) -> Result<usize, String> {
             )
         }
     };
-    let (ordered_ids, _) = crate::routing::resolve(
+    let burn = crate::routing::burn_factors(&accounts);
+    let (ordered_ids, _) = crate::routing::resolve_scored(
         &accounts,
         &settings.routing_strategy,
         &settings.priority_order,
+        &settings.scoring_mode,
+        &burn,
     );
     let mut ordered: Vec<Account> = Vec::new();
     for id in &ordered_ids {

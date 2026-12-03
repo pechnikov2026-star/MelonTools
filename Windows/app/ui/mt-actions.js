@@ -2272,6 +2272,14 @@ const A = {
     });
   },
 
+  setScoringMode(value) {
+    run("routing", async () => {
+      S.routing = await inv("set_scoring_mode", { mode: value });
+      if (S.routing.accounts) S.accounts = S.routing.accounts;
+      toast(t("done"));
+    });
+  },
+
   // Engine-side strategy: the account order is untouched, only config.yaml
   // changes, so the gateway reloads the routing block.
   setGatewayStrategy(value) {

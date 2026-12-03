@@ -11,6 +11,7 @@ mod antigravity_identity;
 mod backup;
 mod bridge;
 mod browser_login;
+mod burn_rate;
 mod catalog;
 mod claude;
 mod codex_models;
@@ -1445,14 +1446,19 @@ async fn browser_login_cancel() -> Result<Value, String> {
 async fn routing_state(state: State<'_, AppState>) -> Result<Value, String> {
     let settings = state.settings();
     let accounts = vault::accounts();
-    let (ordered, blocked) = routing::resolve(
+    let burn = routing::burn_factors(&accounts);
+    let (ordered, blocked) = routing::resolve_scored(
         &accounts,
         &settings.routing_strategy,
         &settings.priority_order,
+        &settings.scoring_mode,
+        &burn,
     );
     Ok(json!({
         "strategy": settings.routing_strategy,
         "strategies": routing::STRATEGIES,
+        "scoringMode": settings.scoring_mode,
+        "scoringModes": routing::SCORING_MODES,
         "priorityOrder": settings.priority_order,
         "orderedIds": ordered,
         "blockedIds": blocked,
@@ -1485,6 +1491,17 @@ async fn set_routing_strategy(
         return Err(format!("неизвестная стратегия: {}", strategy));
     }
     mutate_settings(&state, |s| s.routing_strategy = strategy)?;
+    resync(&state).await
+}
+
+/// Weight set of the `scored` strategy. Re-syncs like a strategy change: the
+/// auth file order must follow the new pack immediately.
+#[tauri::command]
+async fn set_scoring_mode(state: State<'_, AppState>, mode: String) -> Result<Value, String> {
+    if !routing::SCORING_MODES.contains(&mode.as_str()) {
+        return Err(format!("неизвестный набор весов: {}", mode));
+    }
+    mutate_settings(&state, |s| s.scoring_mode = mode)?;
     resync(&state).await
 }
 
@@ -1599,13 +1616,17 @@ async fn resync(state: &State<'_, AppState>) -> Result<Value, String> {
         gateway::sync_accounts(&settings)?;
     }
     let accounts = vault::accounts();
-    let (ordered, blocked) = routing::resolve(
+    let burn = routing::burn_factors(&accounts);
+    let (ordered, blocked) = routing::resolve_scored(
         &accounts,
         &settings.routing_strategy,
         &settings.priority_order,
+        &settings.scoring_mode,
+        &burn,
     );
     Ok(json!({
         "strategy": settings.routing_strategy,
+        "scoringMode": settings.scoring_mode,
         "priorityOrder": settings.priority_order,
         "orderedIds": ordered,
         "blockedIds": blocked,
@@ -3499,6 +3520,7 @@ fn main() {
             device_login_poll,
             routing_state,
             set_routing_strategy,
+            set_scoring_mode,
             set_gateway_strategy,
             set_routing_tuning,
             deep_link_target,
