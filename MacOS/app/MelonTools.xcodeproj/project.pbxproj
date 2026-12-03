@@ -62,11 +62,13 @@
 		3A591B3E1E8362DA39420CB3 /* LoopbackServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 048FB6CB5AE418B9C1D82AD0 /* LoopbackServerTests.swift */; };
 		3DEFB14E9053148102B0EFDE /* CodexStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0ED55431DF119F7A8C5174 /* CodexStore.swift */; };
 		5B92C7AF38D04E61B7FA33D5 /* KeyHealthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A3E10C2D94B5F68A1C20E44 /* KeyHealthStore.swift */; };
+		4F7AB2815E93C06D1B8E52F7 /* BurnRate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C25D97E3A61F04B9E2A71D3 /* BurnRate.swift */; };
 		3EC5FC54DCC7A79071678844 /* AntigravityAuthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94A12DE6C0489C0163639BCE /* AntigravityAuthTests.swift */; };
 		3FBECA6C84EB77CD07597C04 /* LocalModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB8232C15820A1B98D94C7EB /* LocalModel.swift */; };
 		412FA1CA8FEBA96631A684EC /* CodexResetCreditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B5334F8B2E79F926778CB9D /* CodexResetCreditTests.swift */; };
 		9C41E8D27F35B6A0C8E91F62 /* KeyHealthStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F8D64BE17C05A93E4DB70A9 /* KeyHealthStoreTests.swift */; };
 		6E83F1BA4D27C95A8F0B31C7 /* ModelSourcesKeyPoolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D07A52F6E91B84C3B26AD54E /* ModelSourcesKeyPoolTests.swift */; };
+		D52B7F0A963E41C8A7DF60B2 /* BurnRateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A19E4C057B2FD38650C93B18 /* BurnRateTests.swift */; };
 		41654ADE787C40C39FAB1CBC /* LocalDownloadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47F3DEEE6D6007344D31EC60 /* LocalDownloadManager.swift */; };
 		41BFF338808C9961FF28B58D /* CodexGatewayEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BF15D3E7F5AE3B717820F28 /* CodexGatewayEngineTests.swift */; };
 		421661799C60A9775A50A57A /* LocalRegistryRecoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 713C67E4DCFB4904D6AB820F /* LocalRegistryRecoveryTests.swift */; };
@@ -327,6 +329,7 @@
 		8B5334F8B2E79F926778CB9D /* CodexResetCreditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexResetCreditTests.swift; sourceTree = "<group>"; };
 		2F8D64BE17C05A93E4DB70A9 /* KeyHealthStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyHealthStoreTests.swift; sourceTree = "<group>"; };
 		D07A52F6E91B84C3B26AD54E /* ModelSourcesKeyPoolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelSourcesKeyPoolTests.swift; sourceTree = "<group>"; };
+		A19E4C057B2FD38650C93B18 /* BurnRateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BurnRateTests.swift; sourceTree = "<group>"; };
 		8B93EF6EAAC6F43A583767D9 /* RoutingGroupEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutingGroupEditor.swift; sourceTree = "<group>"; };
 		8C7DE7781BC232D89855C509 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		8C903CF8FE412C082C229069 /* HFReadmeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HFReadmeView.swift; sourceTree = "<group>"; };
@@ -360,6 +363,7 @@
 		AAAD0F5803A4F71DEA4B885E /* CodexAccountsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAccountsView.swift; sourceTree = "<group>"; };
 		AC0ED55431DF119F7A8C5174 /* CodexStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexStore.swift; sourceTree = "<group>"; };
 		7A3E10C2D94B5F68A1C20E44 /* KeyHealthStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyHealthStore.swift; sourceTree = "<group>"; };
+		8C25D97E3A61F04B9E2A71D3 /* BurnRate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BurnRate.swift; sourceTree = "<group>"; };
 		AD3A6C9FAC83612EBD69C96C /* agent-goose.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "agent-goose.png"; sourceTree = "<group>"; };
 		AEB6C711346E559FD93A0B3A /* ProviderCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderCatalog.swift; sourceTree = "<group>"; };
 		B00D2E62FCC1AB51BFF6509B /* LoopbackServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopbackServer.swift; sourceTree = "<group>"; };
@@ -536,6 +540,7 @@
 				A1789B6E80C211EDD2A5C921 /* CodexService.swift */,
 				AC0ED55431DF119F7A8C5174 /* CodexStore.swift */,
 				7A3E10C2D94B5F68A1C20E44 /* KeyHealthStore.swift */,
+				8C25D97E3A61F04B9E2A71D3 /* BurnRate.swift */,
 				D9F5A5F4EAADF5CEAB6FB641 /* ComposerBridge.swift */,
 				B00D2E62FCC1AB51BFF6509B /* LoopbackServer.swift */,
 				EB7A7E68F7C929C082B7CA3F /* ModelCatalogOverlay.swift */,
@@ -689,6 +694,7 @@
 				1FDE9424C3F73CCAC9513286 /* HuggingFaceCatalogTests.swift */,
 				593549DE2388FB654C7E609C /* LocalAICoreTests.swift */,
 				2F8D64BE17C05A93E4DB70A9 /* KeyHealthStoreTests.swift */,
+				A19E4C057B2FD38650C93B18 /* BurnRateTests.swift */,
 				E5D271026F4AFB97C9AF40F5 /* LocalAIEngineIntegrationTests.swift */,
 				E863E0BFA0B1296B06D47160 /* LocalAITests.swift */,
 				775F617D1FA391AD6509E734 /* LocalAIUITests.swift */,
@@ -1001,6 +1007,7 @@
 				FB56C88445F19CAB49855BEA /* CodexPoolModelsTests.swift in Sources */,
 				412FA1CA8FEBA96631A684EC /* CodexResetCreditTests.swift in Sources */,
 				9C41E8D27F35B6A0C8E91F62 /* KeyHealthStoreTests.swift in Sources */,
+				D52B7F0A963E41C8A7DF60B2 /* BurnRateTests.swift in Sources */,
 				6E83F1BA4D27C95A8F0B31C7 /* ModelSourcesKeyPoolTests.swift in Sources */,
 				76F270E6012195AB6C948AAF /* CodexRoutingTests.swift in Sources */,
 				12F29E84A61568986A72D12D /* CommandCodeProviderTests.swift in Sources */,
@@ -1150,6 +1157,7 @@
 				0CFE34A901FFAD86A568C3BF /* UsageHistory.swift in Sources */,
 				1C47A6BE1E5C228D8AB49F77 /* UsageStore.swift in Sources */,
 				5B92C7AF38D04E61B7FA33D5 /* KeyHealthStore.swift in Sources */,
+				4F7AB2815E93C06D1B8E52F7 /* BurnRate.swift in Sources */,
 				10B9E4413305C1DF55A4365F /* UsageView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
