@@ -33,10 +33,10 @@ enum BurnRate {
     /// span` to an EMA, so one noisy pair cannot dominate a quiet stretch.
     static func drainPerHour(_ samples: [(Double, Double)]) -> Double {
         var ema: Double?
-        for pair in samples.windows(2) {
-            let span = pair[1].0 - pair[0].0
+        for pair in zip(samples, samples.dropFirst()) {
+            let span = pair.1.0 - pair.0.0
             guard span >= minSpanSeconds else { continue }
-            let consumed = pair[0].1 - pair[1].1
+            let consumed = pair.0.1 - pair.1.1
             guard consumed > 0 else { continue }
             let rate = consumed / span * 3600
             ema = ema.map { $0 * (1 - emaAlpha) + rate * emaAlpha } ?? rate
