@@ -1213,6 +1213,9 @@ final class CodexStore: ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
                 guard CodexGatewayService.shared.isRunning else { return }
+                // Key health rides the same 30-second heartbeat: prune the
+                // window, persist and fire the opt-in toast.
+                KeyHealthStore.shared.tick()
                 let elapsed = Date().timeIntervalSince(self.lastQuotaRefreshAt ?? .distantPast)
                 let due = elapsed >= Double(interval)
                 let urgent = CodexGatewayService.shared.requestsLastMinute > 0 && elapsed >= 30

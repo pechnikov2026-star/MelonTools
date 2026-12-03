@@ -19,6 +19,7 @@ struct CodexProvidersView: View {
     @ObservedObject private var localRuntime = LocalInferenceService.shared
     @ObservedObject private var antigravityPool = AntigravityPoolStore.shared
     @ObservedObject private var accountTrash = AccountTrashStore.shared
+    @ObservedObject private var keyHealth = KeyHealthStore.shared
     @Binding var selection: MTSection
 
     @State private var route: ProviderRoute?
@@ -1026,6 +1027,90 @@ struct CodexProvidersView: View {
         }
     }
 
+    /// The telemetry provider name a route reports under (the gateway config
+    /// entry name), for the key-health chips.
+    private func telemetryProvider(_ route: ProviderRoute) -> String? {
+        switch route {
+        case .openRouter: return "openrouter"
+        case .openCode: return "opencode"
+        case .commandCode: return "commandcode"
+        case .deepInfra: return "deepinfra"
+        case .nvidia: return "nvidia"
+        case .vercel: return "vercel"
+        case .zai: return "zai"
+        case .claude: return "claude"
+        default: return nil
+        }
+    }
+
+    /// Configured pool keys of a telemetry provider, primary first: the chip
+    /// labels are matched against these tails.
+    private func poolKeys(provider: String) -> [String] {
+        let primary: String
+        let extras: [String]
+        switch provider {
+        case "openrouter":
+            primary = sources.openRouterKey; extras = sources.openRouterKeys
+        case "opencode":
+            primary = sources.openCodeKey; extras = sources.openCodeKeys
+        case "commandcode":
+            primary = sources.commandCodeKey; extras = sources.commandCodeKeys
+        case "deepinfra":
+            primary = sources.deepInfraKey; extras = sources.deepInfraKeys
+        case "nvidia":
+            primary = sources.nvidiaKey; extras = sources.nvidiaKeys
+        case "vercel":
+            primary = sources.vercelKey; extras = sources.vercelKeys
+        case "zai":
+            primary = sources.zaiKey; extras = sources.zaiKeys
+        case "claude":
+            primary = sources.claudeKey; extras = sources.claudeKeys
+        default:
+            return []
+        }
+        return ([primary] + extras)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    /// Per-credential health chips under the key field: one capsule per key
+    /// the breaker watches, cooling ones with the remaining minutes. Auth
+    /// strings arrive verbatim from telemetry; the label matches a configured
+    /// pool key by its tail and falls back to the raw auth.
+    @ViewBuilder
+    private func keyHealthChips(provider: String) -> some View {
+        let chips = keyHealth.providers[provider] ?? []
+        if !chips.isEmpty {
+            let keys = poolKeys(provider: provider)
+            HStack(spacing: MTTheme.s2) {
+                ForEach(chips) { chip in
+                    let hit = keys.firstIndex { key in
+                        key.hasSuffix(String(chip.auth.suffix(6))) || chip.auth.hasSuffix(key.suffix(6))
+                    }
+                    let label = hit.map { String(format: L("Key %d"), $0 + 1) }
+                        ?? (chip.auth.count > 20 ? String(chip.auth.prefix(17)) + "…" : chip.auth)
+                    if chip.cooling {
+                        let minutes = max(1, (chip.secondsLeft + 59) / 60)
+                        Text("\(label) · \(minutes) \(L("min"))")
+                            .font(MTTheme.mono(9))
+                            .foregroundStyle(MTTheme.ruby)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(MTTheme.ruby.opacity(0.12)))
+                    } else {
+                        Text(label)
+                            .font(MTTheme.mono(9))
+                            .foregroundStyle(MTTheme.emerald)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(MTTheme.emerald.opacity(0.12)))
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
     private func modelBlock(source: ModelSource) -> some View {
         VStack(alignment: .leading, spacing: MTTheme.s2) {
             VStack(alignment: .leading, spacing: MTTheme.s2) {
@@ -1349,6 +1434,7 @@ extension CodexProvidersView {
                     Task { await sources.loadOpenRouterModels() }
                 }
                 extraKeysRow(.openRouter)
+                keyHealthChips(provider: "openrouter")
                 if let stats {
                     HStack(alignment: .top, spacing: MTTheme.s4) {
                         MTMetricTile(
@@ -1407,6 +1493,7 @@ extension CodexProvidersView {
                     Task { await sources.loadOpenCodeModels() }
                 }
                 extraKeysRow(.openCode)
+                keyHealthChips(provider: "opencode")
                 if let stats {
                     HStack(alignment: .top, spacing: MTTheme.s4) {
                         MTMetricTile(title: L("Workspace"), value: stats.workspace ?? "-", caption: stats.orgID ?? L("Personal"))
@@ -1463,6 +1550,9 @@ extension CodexProvidersView {
                 if let extrasKind = extrasKind(route) {
                     extraKeysRow(extrasKind)
                 }
+                if let providerName = telemetryProvider(route) {
+                    keyHealthChips(provider: providerName)
+                }
                 if source != nil {
                     modelsMeter(source: source!)
                 }
@@ -1488,6 +1578,7 @@ extension CodexProvidersView {
                     Task { await sources.loadVercelModels() }
                 }
                 extraKeysRow(.vercel)
+                keyHealthChips(provider: "vercel")
                 if let stats {
                     HStack(alignment: .top, spacing: MTTheme.s4) {
                         MTMetricTile(title: L("Balance"), value: stats.balance.map(money) ?? "-", caption: L("Team wallet"), tint: MTTheme.emerald)
@@ -1573,6 +1664,7 @@ extension CodexProvidersView {
                     .font(MTTheme.mono(9))
                     .foregroundStyle(MTTheme.textTertiary)
                 extraKeysRow(.claude)
+                keyHealthChips(provider: "claude")
                 sessionLine(provider: "claude")
             }
         }

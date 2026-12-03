@@ -1619,6 +1619,9 @@ final class CodexGatewayService: ObservableObject {
                 // Durable history for the Usage screen. The store de-duplicates
                 // by request signature, so a replayed log tail is harmless.
                 UsageStore.shared.record(usage)
+                // The breaker layer consumes the same line: failures per
+                // (provider, auth) feed the persisted key-health rests.
+                KeyHealthStore.shared.record(usage)
             }
             if let metric = Self.parseQoSLine(line) {
                 qosHistory.insert(metric, at: 0)

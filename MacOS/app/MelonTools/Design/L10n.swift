@@ -2042,6 +2042,12 @@ final class L10n: ObservableObject {
         "Extra keys": "Дополнительные ключи",
         "One key per line. The pool is the primary key plus these, in line order; the engine rotates it.":
             "По одному ключу в строке. Пул = основной ключ + эти, в порядке строк; ротацию делает движок.",
+        "Provider key cooling down": "Ключ провайдера остывает",
+        "%@ · key %@… rests %d min after %d failures":
+            "%1$@ · ключ %2$@… отдыхает %3$d мин после %4$d ошибок",
+        "Notify when a provider key cools down": "Уведомлять об отдыхе ключа провайдера",
+        "Key %d": "Ключ %d",
+        "min": "мин",
 
 
 
